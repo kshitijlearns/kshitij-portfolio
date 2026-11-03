@@ -4,7 +4,6 @@
  */
 
 export type Link = { label: string; href: string };
-
 export type TitledText = { title: string; description: string };
 
 /* ------------------------------------------------------------------ */
@@ -13,108 +12,102 @@ export type TitledText = { title: string; description: string };
 
 export type SiteContent = {
   name: string;
-  /** Short mark shown in the header logo. */
+  /** Header monogram. */
   initials: string;
-  role: string;
-  location: string;
-  metadata: {
-    title: string;
-    description: string;
-    /** Production URL, used for canonical / Open Graph links. */
-    url: string;
-  };
+  metadata: { title: string; description: string; url: string };
+
   hero: {
-    eyebrow: string;
-    headline: string;
-    subline: string;
+    /** One entry per line of the giant headline. */
+    lines: string[];
+    support: string;
+    scrollCue: string;
   };
+
+  /** Light intro under the hero, with the thread-drawn diagram. */
+  practice: {
+    lines: string[];
+    description: string;
+    /** Three labels placed along the thread drawing. */
+    labels: [string, string, string];
+  };
+
   capabilities: {
-    heading: string;
-    items: TitledText[];
+    /** The last line is highlighted in the accent colour. */
+    lines: string[];
+    /** Exactly two disciplines: one on each side of the orbit. */
+    disciplines: [Discipline, Discipline];
   };
-  projects: {
-    heading: string;
-    intro: string;
-  };
+
   about: {
-    heading: string;
-    paragraphs: string[];
-    /** Set to null to show an empty placeholder frame. Images go in /public. */
-    photo: { src: string; alt: string; width: number; height: number } | null;
-    facts: { label: string; value: string }[];
+    lines: string[];
+    paragraph: string;
+    tagline: string;
   };
+
   contact: {
-    heading: string;
-    statement: string;
+    lines: string[];
+    cta: string;
     email: string;
+    untangleHint: string;
     socials: Link[];
   };
-  footer: {
-    note: string;
-  };
 };
+
+export type Discipline = { title: string; items: TitledText[] };
 
 /* ------------------------------------------------------------------ */
-/* Projects / case studies                                             */
+/* Projects                                                            */
 /* ------------------------------------------------------------------ */
 
-/** A node in the animated product map ("INPUT → PROCESS → OUTPUT"). */
-export type FlowNode = {
-  label: string;
-  /** Optional small caption under the label. */
-  detail?: string;
-};
+/** The set of floating objects drawn in a project's home-page "world". */
+export type WorldKit = "documents" | "assistant" | "dashboard" | "blueprint" | "receipts" | "cards";
 
-export type Decision = {
+/** A box in the product map diagram. */
+export type MapNode = {
+  kind: "source" | "list" | "page";
   title: string;
-  thinking: string;
-  decision: string;
-  result: string;
+  /** Rows shown in a "list" node, e.g. ["Lorem", "Ipsum", "Dolor"]. */
+  rows?: string[];
 };
 
-export type Journey = {
-  title: string;
-  intro: string;
-  /** "cards" renders a grid of numbered cards, "steps" a connected step flow. */
-  layout: "cards" | "steps";
-  items: TitledText[];
-};
-
-export type Metric = {
-  /** Big number, e.g. "42%" or "3×". */
-  value: string;
-  label: string;
-  description: string;
-};
+export type Note = TitledText;
 
 export type Project = {
-  /** URL segment: /work/[slug] */
   slug: string;
-  /** Display number, e.g. "01". */
   number: string;
   title: string;
   category: string;
-  year: string;
-  /** One-line summary used on the home page and the case-study hero. */
+  /** One-liner for the home page and the "next project" block. */
+  statement: string;
+  theme: "light" | "dark";
+  world: WorldKit;
+
+  /** Large sentence under the case-study title. */
   summary: string;
-  /** Nodes for the animated diagram (hero, hover preview, next-project link). */
-  diagram: FlowNode[];
-  meta: {
-    role: string;
-    scope: string;
-    responsibilities: string[];
-  };
-  overview: { heading: string; body: string[] };
-  problem: { heading: string; body: string[] };
-  define: { heading: string; intro: string; principles: TitledText[] };
-  structure: {
+  map: { nodes: MapNode[]; caption: string };
+  meta: { role: string; scope: string; responsibilities: string };
+
+  overview: { heading: string; copy: string };
+  problem: { heading: string; copy: string };
+  define: { heading: string; copy: string; notes: Note[] };
+  structure: { heading: string; copy: string; steps: string[]; caption: string };
+  decisions: {
     heading: string;
-    intro: string;
-    steps: FlowNode[];
-    caption: string;
+    items: { title: string; thinking: string; decision: string; result: string }[];
   };
-  decisions: { heading: string; items: Decision[] };
-  solution: { heading: string; journeys: Journey[] };
-  outcome: { heading: string; body: string[]; learnings: TitledText[] };
-  success: { heading: string; metrics: Metric[] };
+  solution: {
+    heading: string;
+    journeys: {
+      title: string;
+      copy: string;
+      notes?: Note[];
+      flow?: { steps: string[]; caption: string };
+    }[];
+  };
+  outcome: { heading: string; copy: string; notes: Note[] };
+  success: {
+    heading: string;
+    copy: string;
+    metrics: { label: string; value: string; description: string }[];
+  };
 };

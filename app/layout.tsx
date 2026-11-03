@@ -3,7 +3,8 @@ import "./globals.css";
 import { fontVariables } from "./fonts";
 import { site } from "@/content/site";
 import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { Loader } from "@/components/Loader";
+import { Cursor } from "@/components/Cursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
@@ -20,26 +21,38 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0a",
+  themeColor: "#050505",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Skip the intro before first paint for returning visitors and reduced motion. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("intro-seen")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-seen")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
+        <noscript>
+          <style>{`[data-loader]{display:none!important}`}</style>
+        </noscript>
         <a
           href="#main-content"
-          className="label fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-accent px-4 py-3 text-accent-fg transition-transform focus:translate-y-0"
+          className="kicker fixed left-4 top-4 z-[110] -translate-y-24 bg-accent px-4 py-3 text-paper transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
         <SmoothScroll>
+          <Loader />
           <Header />
           <main id="main-content" tabIndex={-1} className="outline-none">
             {children}
           </main>
-          <Footer />
+          <Cursor />
         </SmoothScroll>
       </body>
     </html>

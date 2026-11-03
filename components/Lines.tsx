@@ -1,0 +1,69 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { onLoaderDone } from "./thread/loaded";
+
+type Props = {
+  lines: string[];
+  as?: "h1" | "h2" | "h3" | "p";
+  id?: string;
+  className?: string;
+  /** Left indent per line in em, for the staggered editorial look. */
+  indents?: number[];
+  /** Colour the last line with the accent. */
+  accentLast?: boolean;
+  /** Wait for the intro loader instead of scrolling into view (use for the hero). */
+  afterLoader?: boolean;
+  /** Keep each line on one line (display headings set line by line). */
+  nowrap?: boolean;
+};
+
+const ease = [0.22, 1, 0.36, 1] as const;
+
+/** A heading whose lines slide up out of a mask, one after another. */
+export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap }: Props) {
+  const Tag = motion[as];
+  const [ready, setReady] = useState(!afterLoader);
+  useEffect(() => {
+    if (afterLoader) return onLoaderDone(() => setReady(true));
+  }, [afterLoader]);
+
+  return (
+    <Tag
+      id={id}
+      className={className}
+      initial="hidden"
+      {...(afterLoader ? { animate: ready ? "show" : "hidden" } : { whileInView: "show" })}
+      viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+      transition={{ staggerChildren: 0.09 }}
+    >
+      {lines.map((line, i) => (
+        <span key={i} className={`block overflow-hidden pb-[0.06em] ${nowrap ? "whitespace-nowrap" : ""}`} style={{ paddingLeft: indents?.[i] ? `${indents[i]}em` : undefined }}>
+          <motion.span
+            className={`block ${accentLast && i === lines.length - 1 ? "text-accent" : ""}`}
+            variants={{ hidden: { y: "105%" }, show: { y: "0%" } }}
+            transition={{ duration: 1, ease }}
+          >
+            {line}
+          </motion.span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/** Simple fade-up for supporting copy. */
+export function FadeIn({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 0.9, delay, ease }}
+    >
+      {children}
+    </motion.div>
+  );
+}

@@ -1,28 +1,30 @@
-import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Mrs_Saint_Delafield } from "next/font/google";
 
 /**
  * FONT TOKENS — swap any of these for another Google font (or next/font/local).
- * Keep the `variable` names: globals.css maps them to font-display / font-sans / font-mono.
+ * Keep the `variable` names: globals.css maps them to font-display / font-mono / font-script.
  */
-export const serif = Instrument_Serif({
+export const display = Archivo({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  weight: "variable",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
-export const sans = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-export const mono = JetBrains_Mono({
+export const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-code",
+  variable: "--font-plex",
   display: "swap",
 });
 
-export const fontVariables = `${serif.variable} ${sans.variable} ${mono.variable}`;
+/** Handwritten face used by the intro loader signature. */
+export const script = Mrs_Saint_Delafield({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-signature",
+  display: "swap",
+});
+
+export const fontVariables = `${display.variable} ${mono.variable} ${script.variable}`;

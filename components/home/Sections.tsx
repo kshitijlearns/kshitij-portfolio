@@ -1,0 +1,259 @@
+"use client";
+
+import Link from "next/link";
+import { motion } from "framer-motion";
+import type { Project, SiteContent } from "@/content/types";
+import { FadeIn, Lines } from "../Lines";
+import { scrollToTarget, useLenis } from "../SmoothScroll";
+import { ScrollPath } from "../thread/ScrollPath";
+import { WorldObjects } from "./WorldObjects";
+import { Tangle } from "./Tangle";
+
+/* ------------------------------------------------------------------ */
+/* Hero                                                                */
+/* ------------------------------------------------------------------ */
+
+export function Hero({ hero }: { hero: SiteContent["hero"] }) {
+  const lenis = useLenis();
+  return (
+    <section aria-label="Introduction" className="theme-dark px-page relative isolate flex h-[100svh] min-h-[560px] flex-col justify-between overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
+      <ScrollPath shape="hero" intro={0.8} weave offset={["start start", "end start"]} />
+      <Lines
+        nowrap
+        as="h1"
+        afterLoader
+        lines={hero.lines}
+        className="display relative z-10 text-[12.6vw] uppercase leading-[0.78] tracking-[-0.085em] [font-variation-settings:'wdth'_114] md:text-[12.6vw]"
+      />
+      <div className="relative z-10 flex items-end justify-between gap-6">
+        <p className="max-w-[30rem] font-mono text-[0.8rem] leading-relaxed [animation:page-in_1s_1.2s_backwards] md:text-[0.9rem]">
+          {hero.support}
+        </p>
+        <a
+          href="#projects"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToTarget(lenis, "#practice");
+          }}
+          className="kicker hidden shrink-0 items-center gap-3 sm:flex"
+        >
+          {hero.scrollCue}
+          <span className="size-1.5 animate-pulse rounded-full bg-accent" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Practice                                                            */
+/* ------------------------------------------------------------------ */
+
+export function Practice({ practice }: { practice: SiteContent["practice"] }) {
+  const [a, b, c] = practice.labels;
+  return (
+    <section id="practice" aria-label="Approach" className="theme-light px-page relative isolate flex min-h-[100svh] items-center overflow-hidden py-28">
+      <ScrollPath shape="practice" offset={["start 0.9", "end 0.5"]} />
+      <div className="relative z-10 w-full md:w-[56%]">
+        <Lines nowrap lines={practice.lines} indents={[0, 0.45, 0, 0.45]} className="display text-[13vw] uppercase leading-[0.82] tracking-[-0.085em] md:text-[7.2vw]" />
+        <FadeIn delay={0.3} className="mt-10 md:ml-[38%]">
+          <p className="max-w-[22rem] text-[0.95rem] leading-relaxed text-muted">{practice.description}</p>
+        </FadeIn>
+      </div>
+      <div data-anchor="drawing" className="absolute right-[6%] top-[12%] hidden h-[76%] w-[30%] md:block">
+        {[
+          { t: a, cls: "left-[-4%] top-[16%]" },
+          { t: b, cls: "right-[-8%] top-[42%]" },
+          { t: c, cls: "left-[18%] bottom-[2%]" },
+        ].map((l) => (
+          <FadeIn key={l.t} delay={0.5} className={`kicker absolute z-10 bg-bg px-1.5 py-0.5 ${l.cls}`}>
+            {l.t}
+          </FadeIn>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Capabilities — heading + the thread orbit                           */
+/* ------------------------------------------------------------------ */
+
+const ARC_START = 54;
+const ARC_END = 152;
+
+export function Capabilities({ capabilities }: { capabilities: SiteContent["capabilities"] }) {
+  const [left, right] = capabilities.disciplines;
+
+  const placed = (items: typeof left.items, side: -1 | 1) =>
+    items.map((item, i) => {
+      const deg = ARC_START + ((ARC_END - ARC_START) * i) / (items.length - 1);
+      const rad = (deg * Math.PI) / 180;
+      const x = 50 + side * 50 * Math.sin(rad);
+      const y = 50 - 50 * Math.cos(rad);
+      return { item, x, y, i };
+    });
+
+  return (
+    <section id="capabilities" aria-labelledby="capabilities-heading" className="theme-dark px-page relative isolate overflow-hidden pb-40 pt-32">
+      <ScrollPath shape="capabilities" offset={["start 0.75", "end 0.7"]} />
+      <Lines
+        nowrap
+        id="capabilities-heading"
+        lines={capabilities.lines}
+        accentLast
+        indents={[0, 0.4, 0]}
+        className="display relative z-10 text-[9vw] uppercase leading-[1.02] tracking-[-0.065em] md:text-[6.5vw]"
+      />
+      <div data-anchor="turn" className="h-24 md:h-40" />
+
+      {/* Orbit (desktop) */}
+      <div data-anchor="orbit" className="relative z-10 mx-auto hidden aspect-square w-[min(46vw,700px)] md:block">
+        {[left, right].map((d, k) => (
+          <h3 key={d.title} className={`kicker absolute top-[2%] text-accent ${k === 0 ? "right-[calc(100%+3rem)] text-right" : "left-[calc(100%+3rem)]"}`}>
+            {d.title}
+          </h3>
+        ))}
+        {[...placed(left.items, -1), ...placed(right.items, 1)].map(({ item, x, y, i }, n) => {
+          const isLeft = x < 50;
+          return (
+            <motion.div
+              key={n}
+              className="absolute"
+              style={{ left: `${x}%`, top: `${y}%` }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "0px 0px -20% 0px" }}
+              transition={{ duration: 0.8, delay: 0.15 * i }}
+            >
+              <span className="absolute size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent bg-bg" />
+              <div className={`absolute top-0 w-[15rem] -translate-y-1/2 ${isLeft ? "right-6 text-right" : "left-6"}`}>
+                <p className="font-mono text-[1.15rem] leading-tight">{item.title}</p>
+                <p className="mt-1.5 text-[0.85rem] leading-snug text-muted">{item.description}</p>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Stacked lists (mobile) */}
+      <div className="relative z-10 grid gap-12 md:hidden">
+        {[left, right].map((d) => (
+          <div key={d.title}>
+            <h3 className="kicker mb-4 text-accent">{d.title}</h3>
+            <ul>
+              {d.items.map((it) => (
+                <li key={it.title} className="border-t border-line py-4">
+                  <p className="font-mono text-lg">{it.title}</p>
+                  <p className="mt-1 text-sm text-muted">{it.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Project worlds                                                      */
+/* ------------------------------------------------------------------ */
+
+export function ProjectWorld({ project, index }: { project: Project; index: number }) {
+  const href = `/work/${project.slug}`;
+  return (
+    <article
+      aria-labelledby={`world-${project.slug}`}
+      className={`theme-${project.theme} relative isolate h-[100svh] min-h-[620px] overflow-hidden`}
+      data-cursor="View"
+    >
+      <ScrollPath shape="world" variant={index} weave tip={false} offset={["start 0.9", "end 0.3"]} />
+      <WorldObjects kit={project.world} />
+
+      <div className="px-page relative z-30 flex items-start justify-between gap-6 pt-24">
+        <p className="kicker bg-bg">
+          {project.number} / {project.category}
+        </p>
+        <p className="hidden max-w-[24rem] bg-bg text-[0.95rem] leading-snug md:block">{project.statement}</p>
+      </div>
+
+      <h3 id={`world-${project.slug}`} className="px-page absolute inset-x-0 top-[50%] z-10 -translate-y-1/2">
+        <Link href={href} className="display block text-[24vw] font-[850] uppercase leading-[0.82] tracking-[-0.035em] transition-colors duration-500 hover:text-accent">
+          {project.title}
+        </Link>
+      </h3>
+
+      <div className="px-page absolute inset-x-0 bottom-8 z-30 flex items-end justify-between gap-6">
+        <p className="max-w-[16rem] bg-bg text-sm leading-snug md:hidden">{project.statement}</p>
+        <Link href={href} className="kicker link-underline group flex items-center gap-3 bg-bg py-2" data-cursor="Open">
+          Explore project
+          <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* About                                                               */
+/* ------------------------------------------------------------------ */
+
+export function About({ about, name }: { about: SiteContent["about"]; name: string }) {
+  return (
+    <section id="about" aria-labelledby="about-heading" className="theme-light px-page relative isolate flex min-h-[100svh] items-center overflow-hidden py-28">
+      <ScrollPath shape="fingerprint" tip={false} offset={["start 0.85", "end 0.65"]} />
+      <div data-anchor="print" className="absolute right-[2%] top-[8%] h-[84%] w-[38%] opacity-90 max-md:right-[-30%] max-md:w-[70%] max-md:opacity-40" />
+      <div className="relative z-10 w-full md:w-[58%]">
+        <Lines nowrap id="about-heading" lines={about.lines} indents={[0, 0.5, 0.2]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.055em] md:text-[5.8vw]" />
+        <FadeIn delay={0.2}>
+          <p className="mt-10 max-w-[38rem] text-lg leading-relaxed text-muted">{about.paragraph}</p>
+          <div className="mt-10 border-t border-line pt-8">
+            <p className="display text-3xl uppercase tracking-[-0.04em]">{name}.</p>
+            <p className="mt-2 font-mono text-sm text-muted">{about.tagline}</p>
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Contact                                                             */
+/* ------------------------------------------------------------------ */
+
+export function Contact({ contact }: { contact: SiteContent["contact"] }) {
+  const lenis = useLenis();
+  return (
+    <section id="contact" aria-labelledby="contact-heading" className="theme-dark px-page relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden pb-8 pt-32">
+      <Tangle hint={contact.untangleHint} />
+      <div className="pointer-events-none relative z-10">
+        <Lines nowrap id="contact-heading" lines={contact.lines} indents={[0, 0.3, 0, 0.2]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.06em] md:text-[7.3vw]" />
+        <FadeIn delay={0.3} className="pointer-events-auto mt-12 inline-block">
+          <a href={`mailto:${contact.email}`} className="display link-underline flex items-center gap-4 pb-2 text-3xl uppercase tracking-[-0.04em] md:text-4xl">
+            {contact.cta}
+            <span aria-hidden="true" className="text-[0.8em]">↗</span>
+          </a>
+        </FadeIn>
+      </div>
+      <div className="relative z-10 mt-20 flex flex-wrap items-end justify-between gap-6">
+        <ul className="flex flex-wrap gap-x-8 gap-y-2">
+          {contact.socials.map((s) => (
+            <li key={s.label}>
+              <a href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="kicker link-underline [background-size:0%_1px] hover:[background-size:100%_1px]">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={() => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0 }))}
+          className="kicker flex items-center gap-2"
+        >
+          Back to top <span aria-hidden="true">↑</span>
+        </button>
+      </div>
+    </section>
+  );
+}

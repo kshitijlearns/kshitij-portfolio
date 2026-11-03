@@ -1,70 +1,71 @@
 import type { SiteContent } from "./types";
 
 /**
- * Site-wide copy. Everything in [brackets] is placeholder text — replace it.
+ * Site-wide copy. Everything is lorem ipsum placeholder text — replace it.
  */
 export const site: SiteContent = {
   name: "Kshitij",
-  initials: "K",
-  role: "[Your role — e.g. Product Designer]",
-  location: "[City, Country]",
-
+  initials: "KS",
   metadata: {
-    title: "Kshitij — [Your role]",
-    description: "[One-sentence description of you and your work for search engines and link previews.]",
+    title: "Kshitij — Lorem ipsum",
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
     url: "https://kshitij-portfolio-hazel.vercel.app",
   },
 
   hero: {
-    eyebrow: "[Role] · [City] · [Available from Month YYYY]",
-    headline: "[A big, confident statement about the kind of work you do and why it matters.]",
-    subline:
-      "[A short subline — one or two sentences that add context: who you work with, what you care about, what you're doing now.]",
+    lines: ["Lorem ipsum", "dolor sit", "amet elit."],
+    support: "Lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod tempor.",
+    scrollCue: "Scroll to follow the thread",
+  },
+
+  practice: {
+    lines: ["Lorem ipsum", "dolor sit", "amet elit", "sed do."],
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt.",
+    labels: ["Lorem", "Ipsum dolor", "Amet"],
   },
 
   capabilities: {
-    heading: "[What I do]",
-    items: [
-      { title: "[Capability one]", description: "[One line describing this skill or service.]" },
-      { title: "[Capability two]", description: "[One line describing this skill or service.]" },
-      { title: "[Capability three]", description: "[One line describing this skill or service.]" },
-      { title: "[Capability four]", description: "[One line describing this skill or service.]" },
-      { title: "[Capability five]", description: "[One line describing this skill or service.]" },
+    lines: ["Lorem ipsum dolor.", "Consectetur elit", "sed do."],
+    disciplines: [
+      {
+        title: "Lorem ipsum",
+        items: [
+          { title: "Lorem Ipsum", description: "Dolor sit amet consectetur." },
+          { title: "Adipiscing Elit", description: "Sed do eiusmod tempor incididunt ut labore." },
+          { title: "Magna Aliqua", description: "Ut enim ad minim veniam." },
+          { title: "Quis Nostrud", description: "Exercitation ullamco laboris nisi ut aliquip." },
+          { title: "Duis Aute", description: "Irure dolor in reprehenderit." },
+        ],
+      },
+      {
+        title: "Dolor sit",
+        items: [
+          { title: "Velit Esse", description: "Cillum dolore eu fugiat nulla." },
+          { title: "Excepteur Sint", description: "Occaecat cupidatat non proident sunt in." },
+          { title: "Culpa Officia", description: "Deserunt mollit anim id est." },
+          { title: "Laborum Sed", description: "Ut perspiciatis unde omnis iste natus." },
+          { title: "Error Sit", description: "Voluptatem accusantium doloremque laudantium." },
+        ],
+      },
     ],
-  },
-
-  projects: {
-    heading: "[Selected work]",
-    intro: "[A sentence introducing the case studies below.]",
   },
 
   about: {
-    heading: "[A short line about you]",
-    paragraphs: [
-      "[First paragraph of your bio — background, what you focus on, how you work.]",
-      "[Second paragraph — what you're interested in, where you've worked, or what you do outside work.]",
-    ],
-    photo: null,
-    facts: [
-      { label: "Based in", value: "[City, Country]" },
-      { label: "Currently", value: "[Role @ Company]" },
-      { label: "Previously", value: "[Company, Company]" },
-    ],
+    lines: ["Every lorem", "ipsum dolor", "sit amet."],
+    paragraph:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    tagline: "Lorem ipsum. Dolor sit amet.",
   },
 
   contact: {
-    heading: "[Let's build something together.]",
-    statement: "[A closing line inviting people to get in touch — what you're open to.]",
+    lines: ["Lorem ipsum", "dolor sit", "amet", "consectetur?"],
+    cta: "Let's talk.",
     email: "hello@example.com",
+    untangleHint: "Pull to untangle",
     socials: [
       { label: "LinkedIn", href: "https://www.linkedin.com/" },
       { label: "GitHub", href: "https://github.com/" },
-      { label: "Read.cv", href: "https://read.cv/" },
-      { label: "X / Twitter", href: "https://x.com/" },
+      { label: "Email", href: "mailto:hello@example.com" },
     ],
-  },
-
-  footer: {
-    note: "[Designed & built by Kshitij]",
   },
 };

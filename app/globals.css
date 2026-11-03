@@ -3,156 +3,184 @@
 
 /* ==================================================================
    DESIGN TOKENS — change the whole look from here.
-   Colours live in :root; fonts are loaded in app/fonts.ts and exposed
-   as --font-serif / --font-sans / --font-mono.
+   Fonts are loaded in app/fonts.ts.
    ================================================================== */
 :root {
-  --bg: #0b0b0a;          /* near-black page background */
-  --surface: #141412;     /* cards, overlay panels */
-  --fg: #ecebe6;          /* off-white text */
-  --muted: #8d8b84;       /* secondary text */
-  --line: rgb(236 235 230 / 0.12); /* hairlines & borders */
-  --accent: #c8f24a;      /* the ONE accent colour (placeholder) */
-  --accent-fg: #0b0b0a;   /* text placed on top of the accent */
+  --ink: #050505;    /* dark sections */
+  --paper: #f1eee6;  /* light sections */
+  --accent: #ff3b12; /* the thread + highlights */
 
-  --gutter: clamp(1rem, 4vw, 3rem); /* page side padding */
+  --gutter: clamp(1rem, 3vw, 2.4rem);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* default theme = dark */
+  --bg: var(--ink);
+  --fg: var(--paper);
+  --muted: rgb(241 238 230 / 0.62);
+  --line: rgb(241 238 230 / 0.2);
 }
 
-/* Map tokens into Tailwind utilities: bg-bg, text-fg, text-muted,
-   border-line, text-accent, bg-surface, font-display, font-sans, font-mono … */
+/* Section themes. Every utility (bg-bg, text-fg, border-line…) follows these. */
+.theme-dark {
+  --bg: var(--ink);
+  --fg: var(--paper);
+  --muted: rgb(241 238 230 / 0.62);
+  --line: rgb(241 238 230 / 0.2);
+  background: var(--bg);
+  color: var(--fg);
+}
+.theme-light {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: rgb(5 5 5 / 0.62);
+  --line: rgb(5 5 5 / 0.18);
+  background: var(--bg);
+  color: var(--fg);
+}
+
 @theme inline {
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
 
-  --font-display: var(--font-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+  --font-script: var(--font-signature), cursive;
 }
 
 /* ------------------------------------------------------------------ */
 /* Base                                                                */
 /* ------------------------------------------------------------------ */
 html {
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--ink);
+  color: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--bg);
+  background: var(--ink);
   font-family: var(--font-sans);
   min-height: 100dvh;
+  overflow-x: clip;
 }
 
 ::selection {
   background: var(--accent);
-  color: var(--accent-fg);
+  color: var(--paper);
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
-  border-radius: 2px;
 }
 
-/* Anchor targets clear the fixed header */
 [id] {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 5rem;
+}
+
+html.intro-seen [data-loader] {
+  display: none;
+}
+
+/* The custom cursor replaces the pointer on fine-pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button {
+    cursor: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* Components                                                          */
+/* Type utilities                                                      */
 /* ------------------------------------------------------------------ */
-@utility container-page {
-  width: 100%;
-  max-width: 88rem;
-  margin-inline: auto;
+@utility px-page {
   padding-inline: var(--gutter);
 }
 
-@utility label {
+/* Uppercase mono label: "02 / Overview" */
+@utility kicker {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1rem;
-  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-/* Page enter + hero entrance. Pure CSS so content paints before JS loads. */
-@keyframes rise {
+/* Big condensed display heading */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.065em;
+  font-variation-settings: "wdth" 100;
+}
+
+/* Underline that draws in on hover */
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+  &:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+.page-enter {
+  animation: page-in 0.7s var(--ease-out) backwards;
+}
+@keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
   }
 }
-.page-enter {
-  animation: rise 0.6s var(--ease-out) backwards;
-}
-.rise {
-  animation: rise 0.9s var(--ease-out) backwards;
-  animation-delay: var(--delay, 0s);
-}
 
-/* Infinite marquee: the track holds two copies of the content. */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  animation: marquee var(--marquee-duration, 40s) linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* Dashed connector that "flows" left to right */
-@keyframes dash-flow {
-  to {
-    background-position: 16px 0;
-  }
-}
-.flow-line {
-  background-image: linear-gradient(90deg, currentColor 50%, transparent 0);
-  background-size: 8px 1px;
-  background-repeat: repeat-x;
-  background-position: 0 0;
-  animation: dash-flow 0.8s linear infinite;
-}
-
-/* Node highlight that steps through a diagram in sequence */
-@keyframes node-pulse {
+/* Waveform bars in world objects */
+@keyframes bar {
   0%,
   100% {
-    color: var(--muted);
-    border-color: var(--line);
+    transform: scaleY(0.35);
   }
-  8%,
-  22% {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-  30% {
-    color: var(--muted);
-    border-color: var(--line);
+  50% {
+    transform: scaleY(1);
   }
 }
-.node-pulse {
-  animation: node-pulse var(--pulse-duration, 4s) var(--ease-out) infinite;
-  animation-delay: var(--pulse-delay, 0s);
+.wave-bar {
+  transform-origin: center;
+  animation: bar 1.2s ease-in-out infinite;
 }
 
-/* ------------------------------------------------------------------ */
-/* Reduced motion: stop every looping animation                        */
-/* ------------------------------------------------------------------ */
+@keyframes scan {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(14em);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.blink {
+  animation: blink 1.4s steps(2) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
