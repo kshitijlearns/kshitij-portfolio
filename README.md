@@ -30,8 +30,8 @@ app/
   page.tsx                ← home page
   work/[slug]/page.tsx    ← case-study template
 components/
-  thread/shapes.ts        ← the thread's path for each section
-  thread/ScrollPath.tsx   ← draws a shape as you scroll (+ weave + pen tip)
+  thread/HomeThread.tsx   ← the ONE home-page thread: joins every section's leg, draws it as you scroll
+  thread/shapes.ts        ← the leg of the thread that runs through each section
   study/StudyThread.tsx   ← case-study edge thread that runs along flow diagrams
   home/WorldObjects.tsx   ← floating objects in each project world
   home/Tangle.tsx         ← "pull to untangle" knot

@@ -84,6 +84,18 @@ body {
   scroll-margin-top: 5rem;
 }
 
+/* Home scenes paint their background BELOW the page thread (see HomeThread). */
+.scene {
+  background: transparent !important;
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  background: var(--bg);
+}
+
 html.intro-seen [data-loader] {
   display: none;
 }

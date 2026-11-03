@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import type { Project, SiteContent } from "@/content/types";
 import { FadeIn, Lines } from "../Lines";
 import { scrollToTarget, useLenis } from "../SmoothScroll";
-import { ScrollPath } from "../thread/ScrollPath";
 import { WorldObjects } from "./WorldObjects";
 import { Tangle } from "./Tangle";
 
@@ -16,8 +15,7 @@ import { Tangle } from "./Tangle";
 export function Hero({ hero }: { hero: SiteContent["hero"] }) {
   const lenis = useLenis();
   return (
-    <section aria-label="Introduction" className="theme-dark px-page relative isolate flex h-[100svh] min-h-[560px] flex-col justify-between overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
-      <ScrollPath shape="hero" intro={0.8} weave offset={["start start", "end start"]} />
+    <section data-scene="hero" data-weave aria-label="Introduction" className="scene theme-dark px-page relative flex h-[100svh] min-h-[560px] flex-col justify-between overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
       <Lines
         nowrap
         as="h1"
@@ -52,8 +50,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
 export function Practice({ practice }: { practice: SiteContent["practice"] }) {
   const [a, b, c] = practice.labels;
   return (
-    <section id="practice" aria-label="Approach" className="theme-light px-page relative isolate flex min-h-[100svh] items-center overflow-hidden py-28">
-      <ScrollPath shape="practice" offset={["start 0.9", "end 0.5"]} />
+    <section id="practice" data-scene="practice" aria-label="Approach" className="scene theme-light px-page relative flex min-h-[100svh] items-center overflow-hidden py-28">
       <div className="relative z-10 w-full md:w-[56%]">
         <Lines nowrap lines={practice.lines} indents={[0, 0.45, 0, 0.45]} className="display text-[13vw] uppercase leading-[0.82] tracking-[-0.085em] md:text-[7.2vw]" />
         <FadeIn delay={0.3} className="mt-10 md:ml-[38%]">
@@ -95,8 +92,7 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
     });
 
   return (
-    <section id="capabilities" aria-labelledby="capabilities-heading" className="theme-dark px-page relative isolate overflow-hidden pb-40 pt-32">
-      <ScrollPath shape="capabilities" offset={["start 0.75", "end 0.7"]} />
+    <section id="capabilities" aria-labelledby="capabilities-heading" data-scene="capabilities" className="scene theme-dark px-page relative overflow-hidden pb-40 pt-32">
       <Lines
         nowrap
         id="capabilities-heading"
@@ -165,10 +161,12 @@ export function ProjectWorld({ project, index }: { project: Project; index: numb
   return (
     <article
       aria-labelledby={`world-${project.slug}`}
-      className={`theme-${project.theme} relative isolate h-[100svh] min-h-[620px] overflow-hidden`}
+      data-scene="world"
+      data-variant={index}
+      data-weave
+      className={`scene theme-${project.theme} relative h-[100svh] min-h-[620px] overflow-hidden`}
       data-cursor="View"
     >
-      <ScrollPath shape="world" variant={index} weave tip={false} offset={["start 0.9", "end 0.3"]} />
       <WorldObjects kit={project.world} />
 
       <div className="px-page relative z-30 flex items-start justify-between gap-6 pt-24">
@@ -201,8 +199,7 @@ export function ProjectWorld({ project, index }: { project: Project; index: numb
 
 export function About({ about, name }: { about: SiteContent["about"]; name: string }) {
   return (
-    <section id="about" aria-labelledby="about-heading" className="theme-light px-page relative isolate flex min-h-[100svh] items-center overflow-hidden py-28">
-      <ScrollPath shape="fingerprint" tip={false} offset={["start 0.85", "end 0.65"]} />
+    <section id="about" data-scene="fingerprint" aria-labelledby="about-heading" className="scene theme-light px-page relative flex min-h-[100svh] items-center overflow-hidden py-28">
       <div data-anchor="print" className="absolute right-[2%] top-[8%] h-[84%] w-[38%] opacity-90 max-md:right-[-30%] max-md:w-[70%] max-md:opacity-40" />
       <div className="relative z-10 w-full md:w-[58%]">
         <Lines nowrap id="about-heading" lines={about.lines} indents={[0, 0.5, 0.2]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.055em] md:text-[5.8vw]" />
@@ -225,7 +222,7 @@ export function About({ about, name }: { about: SiteContent["about"]; name: stri
 export function Contact({ contact }: { contact: SiteContent["contact"] }) {
   const lenis = useLenis();
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="theme-dark px-page relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden pb-8 pt-32">
+    <section id="contact" data-scene="knot" aria-labelledby="contact-heading" className="scene theme-dark px-page relative flex min-h-[100svh] flex-col justify-between overflow-hidden pb-8 pt-32">
       <Tangle hint={contact.untangleHint} />
       <div className="pointer-events-none relative z-10">
         <Lines nowrap id="contact-heading" lines={contact.lines} indents={[0, 0.3, 0, 0.2]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.06em] md:text-[7.3vw]" />
