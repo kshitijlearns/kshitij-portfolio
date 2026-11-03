@@ -13,8 +13,12 @@ const WEAVE_BANDS: [number, number][] = [
   [0.44, 0.55],
   [0.74, 0.82],
 ];
+/** Most strands drawing at once (the orbit splits into two). */
+const MAX_TIPS = 2;
 
-type Leg = { name: LegName; variant: number; top: number; w: number; h: number; anchors: Anchors; weave: boolean; d: string };
+type Leg = { name: LegName; variant: number; top: number; w: number; h: number; anchors: Anchors; weave: boolean };
+/** One drawable piece of the thread. `from`/`to` = slice of its leg's progress. */
+type Piece = { leg: number; d: string; from: number; to: number };
 
 const UntangleContext = createContext<MotionValue<number> | null>(null);
 /** 0 = knotted, 1 = pulled straight. Drive it from the contact section's drag area. */
@@ -24,6 +28,8 @@ export const useUntangle = () => useContext(UntangleContext);
  * ONE thread for the whole home page. Every element marked `data-scene="<leg>"`
  * contributes a leg of the same line (see shapes.ts); the legs join end to end.
  * As you scroll, the line draws up to a pen tip that stays ~70% down the screen.
+ * Where a leg splits into parallel strands, each strand gets its own tip until
+ * they rejoin.
  *
  * Layering: the line sits behind section content (scene backgrounds are
  * painted below it via `.scene::before`), and a clipped copy runs over the
@@ -37,11 +43,12 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   const intro = useMotionValue(0);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [legs, setLegs] = useState<Leg[]>([]);
+  const [pieces, setPieces] = useState<Piece[]>([]);
 
   const back = useRef<(SVGPathElement | null)[]>([]);
   const front = useRef<(SVGPathElement | null)[]>([]);
   const lengths = useRef<number[]>([]);
-  const tip = useRef<SVGCircleElement>(null);
+  const tips = useRef<(SVGCircleElement | null)[]>([]);
 
   // Measure every scene and build its leg.
   useLayoutEffect(() => {
@@ -49,7 +56,8 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     if (!root) return;
     const measure = () => {
       const r = root.getBoundingClientRect();
-      const next: Leg[] = [];
+      const nextLegs: Leg[] = [];
+      const nextPieces: Piece[] = [];
       root.querySelectorAll<HTMLElement>("[data-scene]").forEach((el) => {
         const b = el.getBoundingClientRect();
         const anchors: Anchors = {};
@@ -57,21 +65,23 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           const a = n.getBoundingClientRect();
           anchors[n.dataset.anchor!] = { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
         });
-        const name = el.dataset.scene as LegName;
-        const variant = Number(el.dataset.variant ?? 0);
-        next.push({
-          name,
-          variant,
+        const leg: Leg = {
+          name: el.dataset.scene as LegName,
+          variant: Number(el.dataset.variant ?? 0),
           top: b.top - r.top,
           w: b.width,
           h: b.height,
           anchors,
           weave: el.hasAttribute("data-weave"),
-          d: LEGS[name](b.width, b.height, anchors, variant, 0),
-        });
+        };
+        const i = nextLegs.push(leg) - 1;
+        for (const s of LEGS[leg.name](leg.w, leg.h, anchors, leg.variant, 0)) {
+          nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1 });
+        }
       });
       setSize({ w: r.width, h: r.height });
-      setLegs(next);
+      setLegs(nextLegs);
+      setPieces(nextPieces);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -83,10 +93,9 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   // Draw: each leg fills while the pen point travels through its section.
   const update = useCallback(() => {
     const root = ref.current;
-    if (!root || !legs.length) return;
+    if (!root || !pieces.length) return;
     const vh = window.innerHeight;
-    const top = root.getBoundingClientRect().top;
-    const scrolled = -top;
+    const scrolled = -root.getBoundingClientRect().top;
     const max = root.offsetHeight - vh;
     // In the last screen of scrolling the pen speeds up so the thread finishes at the bottom.
     const endBoost = Math.min(1, Math.max(0, (scrolled - (max - vh)) / vh));
@@ -96,64 +105,57 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     const pen = reduce ? Infinity : (scrolled + vh * (TIP_AT + (1 - TIP_AT) * endBoost)) * introP;
     const knotOpen = untangle.get() > 0.001;
 
-    let tipLeg = -1;
-    let tipP = 0;
-    legs.forEach((leg, i) => {
-      let p = Math.min(1, Math.max(0, (pen - leg.top) / leg.h));
+    const active: { i: number; p: number }[] = [];
+    pieces.forEach((piece, i) => {
+      const leg = legs[piece.leg];
+      const legP = Math.min(1, Math.max(0, (pen - leg.top) / leg.h));
+      let p = Math.min(1, Math.max(0, (legP - piece.from) / (piece.to - piece.from)));
       if (leg.name === "knot" && knotOpen) p = 1;
       for (const el of [back.current[i], front.current[i]]) {
         if (!el) continue;
         el.style.strokeDashoffset = String(1 - p);
         el.style.opacity = p > 0.0005 ? "1" : "0";
       }
-      if (p > 0 && p < 1) {
-        tipLeg = i;
-        tipP = p;
-      }
+      if (p > 0 && p < 1) active.push({ i, p });
     });
 
-    const t = tip.current;
-    const path = back.current[tipLeg];
-    if (t && path && tipLeg >= 0) {
-      const pt = path.getPointAtLength(tipP * (lengths.current[tipLeg] ?? path.getTotalLength()));
+    tips.current.forEach((t, k) => {
+      if (!t) return;
+      const a = active[k];
+      const path = a && back.current[a.i];
+      if (!a || !path) {
+        t.style.opacity = "0";
+        return;
+      }
+      const pt = path.getPointAtLength(a.p * (lengths.current[a.i] || path.getTotalLength()));
       t.setAttribute("cx", String(pt.x));
-      t.setAttribute("cy", String(pt.y + legs[tipLeg].top));
+      t.setAttribute("cy", String(pt.y + legs[pieces[a.i].leg].top));
       t.style.opacity = "1";
-    } else if (t) {
-      t.style.opacity = "0";
-    }
-  }, [legs, reduce, intro, untangle]);
+    });
+  }, [legs, pieces, reduce, intro, untangle]);
 
   useEffect(() => {
     lengths.current = back.current.map((p) => p?.getTotalLength() ?? 0);
-    let raf = 0;
-    const onScroll = () => {
-      if (!raf)
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          update();
-        });
-    };
+    // Scroll events already arrive at most once per frame, so draw directly.
     update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, [update]);
 
   useEffect(() => onLoaderDone(() => void animate(intro, 1, { duration: 2.2, ease: [0.65, 0, 0.35, 1], delay: 0.15 })), [intro]);
   useMotionValueEvent(intro, "change", update);
 
-  // Pulling the knot rewrites only the last leg.
+  // Pulling the knot rewrites only the knot's path.
   useMotionValueEvent(untangle, "change", (k) => {
-    const i = legs.findIndex((l) => l.name === "knot");
+    const i = pieces.findIndex((p) => legs[p.leg].name === "knot");
     const el = back.current[i];
     if (i < 0 || !el) return;
-    const leg = legs[i];
-    el.setAttribute("d", LEGS.knot(leg.w, leg.h, leg.anchors, leg.variant, k));
+    const leg = legs[pieces[i].leg];
+    el.setAttribute("d", LEGS.knot(leg.w, leg.h, leg.anchors, leg.variant, k)[0].d);
     update();
   });
 
@@ -172,8 +174,8 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     <UntangleContext.Provider value={untangle}>
       <div ref={ref} className="relative isolate">
         <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 -z-10 overflow-visible" width={size.w} height={size.h}>
-          {legs.map((leg, i) => (
-            <path key={`${leg.name}-${i}`} ref={(el) => void (back.current[i] = el)} d={leg.d} transform={`translate(0 ${leg.top})`} {...pathProps} />
+          {pieces.map((piece, i) => (
+            <path key={i} ref={(el) => void (back.current[i] = el)} d={piece.d} transform={`translate(0 ${legs[piece.leg].top})`} {...pathProps} />
           ))}
         </svg>
 
@@ -188,13 +190,15 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
             </clipPath>
           </defs>
           <g clipPath={`url(#${clipId})`}>
-            {legs.map((leg, i) =>
-              leg.weave ? (
-                <path key={`${leg.name}-${i}`} ref={(el) => void (front.current[i] = el)} d={leg.d} transform={`translate(0 ${leg.top})`} {...pathProps} />
+            {pieces.map((piece, i) =>
+              legs[piece.leg].weave ? (
+                <path key={i} ref={(el) => void (front.current[i] = el)} d={piece.d} transform={`translate(0 ${legs[piece.leg].top})`} {...pathProps} />
               ) : null,
             )}
           </g>
-          <circle ref={tip} r={6} fill="var(--ink)" stroke="var(--accent)" strokeWidth={1.6} style={{ opacity: 0 }} />
+          {Array.from({ length: MAX_TIPS }, (_, k) => (
+            <circle key={k} ref={(el) => void (tips.current[k] = el)} r={6} fill="var(--ink)" stroke="var(--accent)" strokeWidth={1.6} style={{ opacity: 0 }} />
+          ))}
         </svg>
       </div>
     </UntangleContext.Provider>

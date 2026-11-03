@@ -1,7 +1,8 @@
 /**
  * The home-page thread, one leg per section. All legs together form ONE
  * continuous line: every leg starts at (EDGE·width, 0) — exactly where the
- * previous leg ended — and finishes at (EDGE·width, height). Only the hero
+ * previous leg ended — and finishes at (EDGE·width, height). A leg may split
+ * into parallel strands that rejoin before it ends (the capabilities orbit). Only the hero
  * leg starts elsewhere (the beginning of the thread) and the knot leg ends
  * off-screen (its end).
  *
@@ -12,7 +13,9 @@
 export type Pt = { x: number; y: number };
 export type Box = Pt & { w: number; h: number };
 export type Anchors = Record<string, Box>;
-export type LegBuilder = (w: number, h: number, a: Anchors, variant: number, untangle: number) => string;
+/** A piece of a leg. Strands with overlapping from/to ranges draw at the same time (the thread splits). */
+export type Strand = { d: string; from?: number; to?: number };
+export type LegBuilder = (w: number, h: number, a: Anchors, variant: number, untangle: number) => Strand[];
 
 export const EDGE = 0.88;
 
@@ -49,8 +52,8 @@ export function rng(seed: number) {
 
 /* ------------------------------------------------------------------ */
 
-const hero: LegBuilder = (w, h) =>
-  smooth([
+const hero: LegBuilder = (w, h) => [
+  { d: smooth([
     P(w * 0.4, 0),
     P(w * 0.33, h * 0.09),
     P(w * 0.14, h * 0.17),
@@ -66,7 +69,8 @@ const hero: LegBuilder = (w, h) =>
     P(w * 0.97, h * 0.74),
     P(w * 0.9, h * 0.86),
     P(w * EDGE, h),
-  ]);
+  ]) },
+];
 
 const practice: LegBuilder = (w, h, a) => {
   const box = a.drawing && a.drawing.w ? a.drawing : { x: w * 0.55, y: h * 0.2, w: w * 0.4, h: h * 0.6 };
@@ -74,7 +78,7 @@ const practice: LegBuilder = (w, h, a) => {
   const top = box.y;
   const r = box.w / 2;
   const at = (fx: number, fy: number) => P(cx + r * fx, top + box.h * fy);
-  return smooth(
+  return [{ d: smooth(
     [
       P(w * EDGE, 0),
       P(w * EDGE, top * 0.55),
@@ -96,37 +100,45 @@ const practice: LegBuilder = (w, h, a) => {
       P(w * EDGE, h),
     ],
     0.55,
-  );
+  ) }];
 };
 
-/** Down the edge, across under the heading, then one full loop around the orbit. */
+/**
+ * Down the edge and across under the heading to the top of the orbit, where the
+ * thread SPLITS: one strand runs down each side of the circle at the same time.
+ * They JOIN at the bottom and continue as one line back to the edge.
+ */
 const capabilities: LegBuilder = (w, h, a) => {
   const orbit = a.orbit;
   const turn = a.turn;
   const xR = w * EDGE;
-  if (!orbit || !turn || orbit.w === 0) return `M${f(xR)},0 V${f(h)}`;
+  if (!orbit || !turn || orbit.w === 0) return [{ d: `M${f(xR)},0 V${f(h)}` }];
   const R = orbit.w / 2;
   const cx = orbit.x + R;
   const cy = orbit.y + R;
-  const jy = orbit.y;
+  const top = cy - R;
+  const bottom = cy + R;
   const yA = turn.y + turn.h / 2;
-  const yB = Math.min(yA + (jy - yA) * 0.55, jy - 40);
+  const yB = Math.min(yA + (top - yA) * 0.55, top - 40);
   const xL = w * 0.035;
   const r = Math.max(8, Math.min(40, (yB - yA) / 2.5));
 
-  // Leave the circle on the upper right (40° from top) and head back to the edge.
-  const out = (40 * Math.PI) / 180;
-  const ex = cx + R * Math.sin(out);
-  const ey = cy - R * Math.cos(out);
-
-  return (
+  const entry =
     `M${f(xR)},0 V${f(yA - r)} Q${f(xR)},${f(yA)} ${f(xR - r)},${f(yA)} H${f(xL + r)} ` +
     `Q${f(xL)},${f(yA)} ${f(xL)},${f(yA + r)} V${f(yB - r)} Q${f(xL)},${f(yB)} ${f(xL + r)},${f(yB)} ` +
-    `H${f(cx - r)} Q${f(cx)},${f(yB)} ${f(cx)},${f(yB + r)} V${f(jy)} ` +
-    // counter-clockwise: down the left side, round the bottom, up the right side
-    `A${f(R)},${f(R)} 0 1 0 ${f(ex)},${f(ey)} ` +
-    `C${f(ex + R * 0.5)},${f(ey + R * 0.35)} ${f(xR)},${f(cy)} ${f(xR)},${f(cy + R * 0.6)} V${f(h)}`
-  );
+    `H${f(cx - r)} Q${f(cx)},${f(yB)} ${f(cx)},${f(yB + r)} V${f(top)}`;
+  const left = `M${f(cx)},${f(top)} A${f(R)},${f(R)} 0 0 0 ${f(cx)},${f(bottom)}`;
+  const right = `M${f(cx)},${f(top)} A${f(R)},${f(R)} 0 0 1 ${f(cx)},${f(bottom)}`;
+  const drop = Math.max(40, h - bottom);
+  const exit =
+    `M${f(cx)},${f(bottom)} C${f(cx)},${f(bottom + drop * 0.55)} ${f(xR)},${f(bottom + drop * 0.3)} ${f(xR)},${f(h)}`;
+
+  return [
+    { d: entry, from: 0, to: 0.35 },
+    { d: left, from: 0.35, to: 0.85 },
+    { d: right, from: 0.35, to: 0.85 },
+    { d: exit, from: 0.85, to: 1 },
+  ];
 };
 
 /** Each project world gets its own meander, chosen by `variant`. */
@@ -139,7 +151,7 @@ const world: LegBuilder = (w, h, _a, v) => {
     pts.push(P(w * (0.5 + side * (0.18 + rand() * 0.3)), h * (i / (n + 1)) + (rand() - 0.5) * h * 0.08));
   }
   pts.push(P(w * EDGE, h));
-  return smooth(pts, 0.6);
+  return [{ d: smooth(pts, 0.6) }];
 };
 
 /** Fingerprint: winds inward, then back out between its own rings, and leaves. */
@@ -169,7 +181,7 @@ const fingerprint: LegBuilder = (w, h, a) => {
   }
   const last = pts[pts.length - 1];
   pts.push(P((last.x + w * EDGE) / 2, (last.y + h) / 2), P(w * EDGE, h));
-  return polyline(pts);
+  return [{ d: polyline(pts) }];
 };
 
 /** The end of the thread: a knot. `untangle` (0–1) pulls it into a straight line. */
@@ -197,7 +209,7 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
     }
     pts[1] = P(xIn, h * 0.12 + (h * 0.4 - h * 0.12) * untangle);
   }
-  return smooth(pts, 0.75);
+  return [{ d: smooth(pts, 0.75) }];
 };
 
 export const LEGS = { hero, practice, capabilities, world, fingerprint, knot } satisfies Record<string, LegBuilder>;

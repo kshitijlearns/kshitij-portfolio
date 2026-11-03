@@ -105,6 +105,12 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
 
       {/* Orbit (desktop) */}
       <div data-anchor="orbit" className="relative z-10 mx-auto hidden aspect-square w-[min(46vw,700px)] md:block">
+        {/* Nodes where the thread splits (top) and rejoins (bottom) */}
+        {["top-0", "top-full"].map((pos) => (
+          <span key={pos} aria-hidden="true" className={`absolute left-1/2 ${pos} flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-accent bg-bg`}>
+            <span className="size-1.5 rounded-full bg-accent" />
+          </span>
+        ))}
         {[left, right].map((d, k) => (
           <h3 key={d.title} className={`kicker absolute top-[2%] text-accent ${k === 0 ? "right-[calc(100%+3rem)] text-right" : "left-[calc(100%+3rem)]"}`}>
             {d.title}
