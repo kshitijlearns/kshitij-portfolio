@@ -12,7 +12,7 @@ export const site: SiteContent = {
   metadata: {
     title: "Kshitij — [Your role]",
     description: "[One-sentence description of you and your work for search engines and link previews.]",
-    url: "https://kshitij-portfolio.vercel.app",
+    url: "https://kshitij-portfolio-hazel.vercel.app",
   },
 
   hero: {
