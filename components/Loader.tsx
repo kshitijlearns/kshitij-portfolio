@@ -2,13 +2,16 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { site } from "@/content/site";
+import { SIGNATURE_MARKS, SIGNATURE_STROKE, SIGNATURE_VIEWBOX } from "./thread/signature";
 import { markLoaderDone } from "./thread/loaded";
 
 /**
  * Intro: a thread draws across the screen and writes your name as a signature,
  * then the curtain lifts. Shown once per browser session; skipped for reduced motion.
  */
+/** Seconds the main stroke takes to draw. */
+const DRAW = 2.4;
+
 export function Loader() {
   const [show, setShow] = useState(true);
 
@@ -25,7 +28,7 @@ export function Loader() {
       return;
     }
     document.documentElement.style.overflow = "hidden";
-    const t = setTimeout(() => setShow(false), 2900);
+    const t = setTimeout(() => setShow(false), (DRAW + 0.8) * 1000);
     return () => clearTimeout(t);
   }, []);
 
@@ -45,40 +48,31 @@ export function Loader() {
           exit={{ clipPath: "inset(0 0 100% 0)" }}
           transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
         >
-          <svg viewBox="0 0 1000 300" className="w-full max-w-[1400px]" fill="none">
-            {/* lead-in and tail of the thread */}
+          <svg viewBox={SIGNATURE_VIEWBOX} className="w-full max-w-[1400px] overflow-visible" fill="none">
+            {/* One continuous stroke: the thread runs in, writes the name, and runs out. */}
             <motion.path
-              d="M-40 170 C 120 168, 210 175, 300 172"
+              d={SIGNATURE_STROKE}
               stroke="var(--accent)"
-              strokeWidth="1.6"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 0.5, ease: "easeIn" }}
+              transition={{ duration: DRAW, ease: [0.37, 0, 0.3, 1] }}
             />
-            <motion.text
-              x="500"
-              y="185"
-              textAnchor="middle"
-              className="font-script"
-              fontSize="150"
-              stroke="var(--accent)"
-              strokeWidth="1.2"
-              fill="transparent"
-              strokeDasharray="900"
-              initial={{ strokeDashoffset: 900, fill: "rgba(255,59,18,0)" }}
-              animate={{ strokeDashoffset: 0, fill: "rgba(255,59,18,0)" }}
-              transition={{ duration: 1.7, delay: 0.4, ease: [0.45, 0, 0.55, 1] }}
-            >
-              {site.name}
-            </motion.text>
-            <motion.path
-              d="M700 172 C 820 168, 900 160, 1040 150"
-              stroke="var(--accent)"
-              strokeWidth="1.6"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.6, delay: 2, ease: "easeOut" }}
-            />
+            {/* Dots and the t-cross land last, the way a signature is finished. */}
+            {SIGNATURE_MARKS.map((d, i) => (
+              <motion.path
+                key={d}
+                d={d}
+                stroke="var(--accent)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.16, delay: DRAW - 0.35 + i * 0.09, ease: "easeOut" }}
+              />
+            ))}
           </svg>
         </motion.div>
       )}

@@ -50,7 +50,6 @@
   --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   --font-sans: var(--font-archivo), Arial, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
-  --font-script: var(--font-signature), cursive;
 }
 
 /* ------------------------------------------------------------------ */
