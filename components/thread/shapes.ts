@@ -55,7 +55,7 @@ export function rng(seed: number) {
 /* ------------------------------------------------------------------ */
 
 /** Hero: from a dot under the initials, under the bird and up into it, through it, and down to the scroll cue. */
-const BIRD_TILT = 0; // degrees clockwise; the drawing already leans forward
+const BIRD_TILT = 48; // degrees clockwise: the bird pitches forward into flight
 const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the top (matches the pen at 70% of the screen)
 
 const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
@@ -81,36 +81,42 @@ const hero: LegBuilder = (w, h, a) => {
   const head = has(a.headline) ? a.headline : { x: w * 0.3, y: h * 0.55, w: w * 0.67, h: h * 0.3 };
   const cue = has(a.cue) ? a.cue : { x: w * 0.95, y: h * 0.95, w: 6, h: 6 };
 
-  // The bird hovers above the headline, centred over the chosen letter (hero.birdOver).
-  const top = Math.max(logo.y + logo.h + 40, h * 0.1);
-  const bh = Math.max(120, Math.min(h * 0.44, (head.y - top - h * 0.07) / 1.03));
-  const bw = bh * BIRD.width;
-  const over = has(a.headlineChar) ? a.headlineChar.x + a.headlineChar.w / 2 : head.x + head.w * 0.3;
-  const bx = Math.max(w * 0.2, Math.min(over - bw / 2, w - bw - w * 0.1));
-  const by = head.y - h * 0.065 - bh * 1.03;
-  // Tilted forward so it bows its head toward the headline.
+  // The bird is tilted forward (BIRD_TILT), then sized and placed by its tilted outline:
+  // above the headline, centred over the chosen letter (hero.birdOver).
   const tilt = (BIRD_TILT * Math.PI) / 180;
   const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
   const [cx, cy] = [BIRD.width / 2, 0.5];
-  const bird = (pts: readonly (readonly number[])[]) =>
-    pts.map(([x, y]) => P(bx + (cx + (x - cx) * cos - (y - cy) * sin) * bh, by + (cy + (x - cx) * sin + (y - cy) * cos) * bh));
-  const entry = bird(BIRD.entry);
-  const wing = bird(BIRD.wing);
-  const tail = bird(BIRD.tail);
-  const body = bird(BIRD.head);
+  const turn = (pts: readonly (readonly number[])[]) =>
+    pts.map(([x, y]) => [cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos]);
+  const raw = { entry: turn(BIRD.entry), wing: turn(BIRD.wing), tail: turn(BIRD.tail), head: turn(BIRD.head) };
+  const all = Object.values(raw).flat();
+  const [minX, maxX] = [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0]))];
+  const [minY, maxY] = [Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[1]))];
+  const top = Math.max(logo.y + logo.h + 40, h * 0.1);
+  const k = Math.max(120, Math.min(h * 0.44, head.y - top - h * 0.065, w * 0.42 * ((maxY - minY) / (maxX - minX)))) / (maxY - minY);
+  const bw = k * (maxX - minX);
+  const over = has(a.headlineChar) ? a.headlineChar.x + a.headlineChar.w / 2 : head.x + head.w * 0.3;
+  const ox = Math.max(w * 0.2, Math.min(over - bw / 2, w - bw - w * 0.1));
+  const oy = head.y - h * 0.065 - k * (maxY - minY);
+  const place = (pts: number[][]) => pts.map(([x, y]) => P(ox + (x - minX) * k, oy + (y - minY) * k));
+  const entry = place(raw.entry);
+  const wing = place(raw.wing);
+  const tail = place(raw.tail);
+  const body = place(raw.head);
   const e0 = entry[0]; // bottom of the sweep that rises into the tail, as in the drawing
 
-  // In: a dot under the initials, a long low swoop that passes beneath the bird, hooks round
-  // below-right of it, and rises up the sweep into the tail.
+  // In: a dot under the initials, a long low swoop, then straight up the sweep into the tail
+  // (approached along the sweep's own direction, so it flows in from beneath whatever the tilt).
   const s = P(logo.x + logo.w * 0.85, logo.y + logo.h + 16);
   const run = e0.x - s.x;
-  const low = Math.min(e0.y + h * 0.035, head.y - h * 0.012);
+  const dn = Math.hypot(entry[1].x - e0.x, entry[1].y - e0.y) || 1;
+  const dir = { x: (entry[1].x - e0.x) / dn, y: (entry[1].y - e0.y) / dn };
+  const back = (d: number) => P(e0.x - dir.x * d, Math.min(e0.y - dir.y * d, head.y - h * 0.012));
   const lead = [
     s,
-    P(s.x + run * 0.3, s.y + (low - s.y) * 0.35),
-    P(s.x + run * 0.7, low),
-    P(e0.x + bw * 0.12, low - h * 0.002),
-    P(e0.x + bw * 0.16, e0.y + h * 0.012),
+    P(s.x + run * 0.35, s.y + (back(bw * 0.3).y - s.y) * 0.45),
+    back(bw * 0.3),
+    back(bw * 0.12),
     ...entry,
   ];
 
