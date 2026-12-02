@@ -10,6 +10,8 @@
  * any `data-anchor` elements inside it.
  */
 
+import { BIRD } from "./bird";
+
 export type Pt = { x: number; y: number };
 export type Box = Pt & { w: number; h: number };
 export type Anchors = Record<string, Box>;
@@ -52,25 +54,77 @@ export function rng(seed: number) {
 
 /* ------------------------------------------------------------------ */
 
-const hero: LegBuilder = (w, h) => [
-  { d: smooth([
-    P(w * 0.4, 0),
-    P(w * 0.33, h * 0.09),
-    P(w * 0.14, h * 0.17),
-    P(w * 0.1, h * 0.3),
-    P(w * 0.3, h * 0.36),
-    P(w * 0.62, h * 0.33),
-    P(w * 0.6, h * 0.45),
-    P(w * 0.2, h * 0.5),
-    P(w * 0.01, h * 0.56),
-    P(w * 0.08, h * 0.62),
-    P(w * 0.55, h * 0.6),
-    P(w * 0.97, h * 0.58),
-    P(w * 0.97, h * 0.74),
-    P(w * 0.9, h * 0.86),
-    P(w * EDGE, h),
-  ]) },
-];
+/** Hero: from a dot under the initials, right across the top, through the bird, and down to the scroll cue. */
+const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the top (matches the pen at 70% of the screen)
+
+const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
+
+/** Double sharp turns (feather zigzags, the beak) so the curve turns crisply instead of overshooting. */
+function cusped(pts: Pt[]): Pt[] {
+  const out: Pt[] = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
+    const v1 = { x: b.x - a.x, y: b.y - a.y };
+    const v2 = { x: c.x - b.x, y: c.y - b.y };
+    const n = Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y);
+    out.push(b);
+    if (n && (v1.x * v2.x + v1.y * v2.y) / n < -0.2) out.push(b);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+const hero: LegBuilder = (w, h, a) => {
+  const has = (b?: Box) => !!b && b.w > 0;
+  const logo = has(a.logo) ? a.logo : { x: 24, y: 26, w: 46, h: 26 };
+  const head = has(a.headline) ? a.headline : { x: w * 0.3, y: h * 0.55, w: w * 0.67, h: h * 0.3 };
+  const cue = has(a.cue) ? a.cue : { x: w * 0.95, y: h * 0.95, w: 6, h: 6 };
+
+  // The bird sits above the headline, toward its right, leaving room for the thread to run out to the right.
+  const top = Math.max(logo.y + logo.h + 40, h * 0.1);
+  const bh = Math.max(120, Math.min(h * 0.46, head.y - top - h * 0.03));
+  const bw = bh * BIRD.width;
+  const bx = Math.max(w * 0.3, Math.min(head.x + head.w - bw - w * 0.12, w - bw - w * 0.1));
+  const by = head.y - h * 0.03 - bh;
+  const bird = (pts: readonly (readonly number[])[]) => pts.map(([x, y]) => P(bx + x * bh, by + y * bh));
+  const chest = bird(BIRD.chest);
+  const wing = bird(BIRD.wing);
+  const body = bird(BIRD.head);
+  const tip = chest[0];
+
+  // In: a dot under the initials, a gentle run to the right, then up into the wingtip from the left.
+  const s = P(logo.x + logo.w * 0.85, logo.y + logo.h + 16);
+  const run = tip.x - s.x;
+  const lead = [s, P(s.x + run * 0.28, s.y + h * 0.035), P(s.x + run * 0.62, tip.y + h * 0.075), P(tip.x - Math.min(70, run * 0.12), tip.y + h * 0.02), tip];
+
+  // Out: off the back to the right, down the right margin, ending just above the scroll cue's dot.
+  const exit = body[body.length - 1];
+  const rail = Math.min(w - 14, head.x + head.w + (w - head.x - head.w) * 0.55);
+  const stop = P(cue.x + cue.w / 2, cue.y - 16);
+  const out = [
+    P(exit.x + (rail - exit.x) * 0.55, exit.y - h * 0.045),
+    P(rail, exit.y + h * 0.02),
+    P(rail + 2, (exit.y + stop.y) / 2),
+    P(rail, stop.y - h * 0.08),
+    stop,
+  ];
+
+  const main = [...body, ...out];
+  const total = len(lead) + len(wing) + len(main);
+  const t1 = (HERO_STOP * len(lead)) / total;
+  const t2 = (HERO_STOP * (len(lead) + len(wing))) / total;
+
+  return [
+    { d: smooth(lead), from: 0, to: t1 },
+    // the thread splits at the wingtip: one strand down the chest, one along the feathers and tail…
+    { d: smooth(cusped(chest)), from: t1, to: t2 },
+    { d: smooth(cusped(wing)), from: t1, to: t2 },
+    // …and rejoins at the belly
+    { d: smooth(cusped(main)), from: t2, to: HERO_STOP },
+    // below the cue: hand over to the next section as you scroll
+    { d: smooth([stop, P(stop.x + 8, cue.y + cue.h + 18), P(w * EDGE, h)]), from: HERO_STOP, to: 1 },
+  ];
+};
 
 const practice: LegBuilder = (w, h, a) => {
   const box = a.drawing && a.drawing.w ? a.drawing : { x: w * 0.55, y: h * 0.2, w: w * 0.4, h: h * 0.6 };

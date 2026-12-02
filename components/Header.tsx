@@ -72,7 +72,7 @@ export function Header() {
   return (
     <>
       <header className="px-page pointer-events-none fixed inset-x-0 top-0 z-50 flex h-20 items-center justify-between text-paper mix-blend-difference">
-        <Link href="/" aria-label={`${site.name} — home`} className="display pointer-events-auto text-2xl tracking-[-0.04em]">
+        <Link href="/" aria-label={`${site.name} — home`} data-thread-start className="display pointer-events-auto text-2xl tracking-[-0.04em]">
           {site.initials}
         </Link>
         <nav aria-label="Primary" className="pointer-events-auto hidden md:block">

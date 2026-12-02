@@ -49,6 +49,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   const front = useRef<(SVGPathElement | null)[]>([]);
   const lengths = useRef<number[]>([]);
   const tips = useRef<(SVGCircleElement | null)[]>([]);
+  const startDot = useRef<SVGCircleElement>(null);
 
   // Measure every scene and build its leg.
   useLayoutEffect(() => {
@@ -65,6 +66,12 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           const a = n.getBoundingClientRect();
           anchors[n.dataset.anchor!] = { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
         });
+        // The header is fixed, so place the logo as it sits when the page is at the top.
+        const logo = document.querySelector<HTMLElement>("[data-thread-start]");
+        if (el.dataset.scene === "hero" && logo) {
+          const a = logo.getBoundingClientRect();
+          anchors.logo = { x: a.left - b.left, y: a.top - (b.top + window.scrollY), w: a.width, h: a.height };
+        }
         const leg: Leg = {
           name: el.dataset.scene as LegName,
           variant: Number(el.dataset.variant ?? 0),
@@ -104,6 +111,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     const introP = reduce ? 1 : intro.get();
     const pen = reduce ? Infinity : (scrolled + vh * (TIP_AT + (1 - TIP_AT) * endBoost)) * introP;
     const knotOpen = untangle.get() > 0.001;
+    if (startDot.current) startDot.current.style.opacity = introP > 0.001 ? "1" : "0";
 
     const active: { i: number; p: number }[] = [];
     pieces.forEach((piece, i) => {
@@ -159,6 +167,11 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     update();
   });
 
+  const start = (() => {
+    const m = pieces[0] && /^M(-?[\d.]+)[ ,](-?[\d.]+)/.exec(pieces[0].d);
+    return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+  })();
+
   const pathProps = {
     fill: "none",
     stroke: "var(--accent)",
@@ -196,6 +209,8 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
               ) : null,
             )}
           </g>
+          {/* where the thread begins: a dot under the initials */}
+          {start && <circle ref={startDot} cx={start.x} cy={start.y + (legs[0]?.top ?? 0)} r={4.5} fill="var(--accent)" style={{ opacity: 0, transition: "opacity .3s" }} />}
           {Array.from({ length: MAX_TIPS }, (_, k) => (
             <circle key={k} ref={(el) => void (tips.current[k] = el)} r={6} fill="var(--ink)" stroke="var(--accent)" strokeWidth={1.6} style={{ opacity: 0 }} />
           ))}

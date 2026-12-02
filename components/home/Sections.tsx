@@ -19,6 +19,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
       <Lines
         nowrap
         as="h1"
+        anchor="headline"
         afterLoader
         lines={hero.lines}
         className="display relative z-10 self-end text-right text-[7.4vw] uppercase leading-[0.8] tracking-[-0.07em] [font-variation-settings:'wdth'_114] md:text-[5.6vw]"
@@ -36,7 +37,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
           className="kicker hidden shrink-0 items-center gap-3 sm:flex"
         >
           {hero.scrollCue}
-          <span className="size-1.5 animate-pulse rounded-full bg-accent" />
+          <span data-anchor="cue" className="size-1.5 animate-pulse rounded-full bg-accent" />
         </a>
       </div>
     </section>
