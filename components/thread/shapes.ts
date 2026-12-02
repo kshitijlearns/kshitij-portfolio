@@ -60,6 +60,16 @@ const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the to
 
 const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
 
+/** Drop points closer than `min` px to the last kept one, so a tiny step before a long run can't make the curve kink. */
+function spaced(pts: Pt[], min = 6): Pt[] {
+  const out: Pt[] = [pts[0]];
+  for (const p of pts.slice(1, -1)) if (Math.hypot(p.x - out[out.length - 1].x, p.y - out[out.length - 1].y) >= min) out.push(p);
+  const last = pts[pts.length - 1];
+  if (out.length > 1 && Math.hypot(last.x - out[out.length - 1].x, last.y - out[out.length - 1].y) < min) out.pop();
+  out.push(last);
+  return out;
+}
+
 /** Double sharp turns (feather zigzags, the beak) so the curve turns crisply instead of overshooting. */
 function cusped(pts: Pt[]): Pt[] {
   const out: Pt[] = [pts[0]];
@@ -98,7 +108,7 @@ const hero: LegBuilder = (w, h, a) => {
   const over = has(a.headlineChar) ? a.headlineChar.x + a.headlineChar.w / 2 : head.x + head.w * 0.3;
   const ox = Math.max(w * 0.2, Math.min(over - bw / 2, w - bw - w * 0.1));
   const oy = head.y - h * 0.065 - k * (maxY - minY);
-  const place = (pts: number[][]) => pts.map(([x, y]) => P(ox + (x - minX) * k, oy + (y - minY) * k));
+  const place = (pts: number[][]) => spaced(pts.map(([x, y]) => P(ox + (x - minX) * k, oy + (y - minY) * k)), 4);
   const entry = place(raw.entry);
   const wing = place(raw.wing);
   const tail = place(raw.tail);
@@ -131,7 +141,7 @@ const hero: LegBuilder = (w, h, a) => {
     stop,
   ];
 
-  const main = [...body, ...out];
+  const main = spaced([...body, ...out], 10);
   const total = len(lead) + len(wing) + len(main);
   const t1 = (HERO_STOP * len(lead)) / total;
   const t2 = (HERO_STOP * (len(lead) + len(wing))) / total;
