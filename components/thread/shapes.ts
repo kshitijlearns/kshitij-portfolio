@@ -55,6 +55,7 @@ export function rng(seed: number) {
 /* ------------------------------------------------------------------ */
 
 /** Hero: from a dot under the initials, under the bird and up into it, through it, and down to the scroll cue. */
+const BIRD_TILT = 14; // degrees clockwise: the bird leans forward
 const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the top (matches the pen at 70% of the screen)
 
 const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
@@ -87,7 +88,12 @@ const hero: LegBuilder = (w, h, a) => {
   const over = has(a.headlineChar) ? a.headlineChar.x + a.headlineChar.w / 2 : head.x + head.w * 0.3;
   const bx = Math.max(w * 0.2, Math.min(over - bw / 2, w - bw - w * 0.1));
   const by = head.y - h * 0.07 - bh;
-  const bird = (pts: readonly (readonly number[])[]) => pts.map(([x, y]) => P(bx + x * bh, by + y * bh));
+  // Tilted forward so it bows its head toward the headline.
+  const tilt = (BIRD_TILT * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
+  const [cx, cy] = [BIRD.width / 2, 0.5];
+  const bird = (pts: readonly (readonly number[])[]) =>
+    pts.map(([x, y]) => P(bx + (cx + (x - cx) * cos - (y - cy) * sin) * bh, by + (cy + (x - cx) * sin + (y - cy) * cos) * bh));
   const wing = bird(BIRD.wing);
   const tail = bird(BIRD.tail);
   const body = bird(BIRD.head);

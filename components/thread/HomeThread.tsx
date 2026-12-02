@@ -171,7 +171,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     };
   }, [update]);
 
-  useEffect(() => onLoaderDone(() => void animate(intro, 1, { duration: 2.2, ease: [0.65, 0, 0.35, 1], delay: 0.15 })), [intro]);
+  useEffect(() => onLoaderDone(() => void animate(intro, 1, { duration: 4.4, ease: [0.65, 0, 0.35, 1], delay: 0.15 })), [intro]);
   useMotionValueEvent(intro, "change", update);
 
   // Pulling the knot rewrites only the knot's path.
