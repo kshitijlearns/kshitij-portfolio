@@ -20,8 +20,8 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
       <img
         src="/hero/tv-stack.webp"
         alt=""
-        width={804}
-        height={1379}
+        width={807}
+        height={1393}
         className="pointer-events-none absolute bottom-[13vh] left-[7vw] hidden h-[57vh] w-auto max-w-[21vw] object-contain object-left-bottom [animation:page-in_1.2s_0.6s_backwards] md:block"
       />
       <Lines
