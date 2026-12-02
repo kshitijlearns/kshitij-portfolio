@@ -21,6 +21,8 @@ export type SiteContent = {
     lines: string[];
     support: string;
     scrollCue: string;
+    /** Text in the headline the thread's bird hovers over (first match). */
+    birdOver?: string;
   };
 
   /** Light intro under the hero, with the thread-drawn diagram. */

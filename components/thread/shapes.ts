@@ -54,7 +54,7 @@ export function rng(seed: number) {
 
 /* ------------------------------------------------------------------ */
 
-/** Hero: from a dot under the initials, right across the top, through the bird, and down to the scroll cue. */
+/** Hero: from a dot under the initials, under the bird and up into it, through it, and down to the scroll cue. */
 const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the top (matches the pen at 70% of the screen)
 
 const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
@@ -80,22 +80,32 @@ const hero: LegBuilder = (w, h, a) => {
   const head = has(a.headline) ? a.headline : { x: w * 0.3, y: h * 0.55, w: w * 0.67, h: h * 0.3 };
   const cue = has(a.cue) ? a.cue : { x: w * 0.95, y: h * 0.95, w: 6, h: 6 };
 
-  // The bird sits above the headline, toward its right, leaving room for the thread to run out to the right.
+  // The bird hovers above the headline, centred over the chosen letter (hero.birdOver).
   const top = Math.max(logo.y + logo.h + 40, h * 0.1);
-  const bh = Math.max(120, Math.min(h * 0.46, head.y - top - h * 0.03));
+  const bh = Math.max(120, Math.min(h * 0.44, head.y - top - h * 0.07));
   const bw = bh * BIRD.width;
-  const bx = Math.max(w * 0.3, Math.min(head.x + head.w - bw - w * 0.12, w - bw - w * 0.1));
-  const by = head.y - h * 0.03 - bh;
+  const over = has(a.headlineChar) ? a.headlineChar.x + a.headlineChar.w / 2 : head.x + head.w * 0.3;
+  const bx = Math.max(w * 0.2, Math.min(over - bw / 2, w - bw - w * 0.1));
+  const by = head.y - h * 0.07 - bh;
   const bird = (pts: readonly (readonly number[])[]) => pts.map(([x, y]) => P(bx + x * bh, by + y * bh));
-  const chest = bird(BIRD.chest);
   const wing = bird(BIRD.wing);
+  const tail = bird(BIRD.tail);
   const body = bird(BIRD.head);
-  const tip = chest[0];
+  const tip = wing[0]; // the tip of the tail, where the thread enters
 
-  // In: a dot under the initials, a gentle run to the right, then up into the wingtip from the left.
+  // In: a dot under the initials, a long low swoop to the right that passes beneath the bird,
+  // then turns and rises into the tip of the tail from below.
   const s = P(logo.x + logo.w * 0.85, logo.y + logo.h + 16);
   const run = tip.x - s.x;
-  const lead = [s, P(s.x + run * 0.28, s.y + h * 0.035), P(s.x + run * 0.62, tip.y + h * 0.075), P(tip.x - Math.min(70, run * 0.12), tip.y + h * 0.02), tip];
+  const low = Math.min(tip.y + h * 0.045, head.y - h * 0.012);
+  const lead = [
+    s,
+    P(s.x + run * 0.3, s.y + (low - s.y) * 0.35),
+    P(s.x + run * 0.72, low),
+    P(tip.x + bw * 0.12, low + h * 0.004),
+    P(tip.x + bw * 0.06, tip.y + h * 0.02),
+    tip,
+  ];
 
   // Out: off the back to the right, down the right margin, ending just above the scroll cue's dot.
   const exit = body[body.length - 1];
@@ -116,9 +126,10 @@ const hero: LegBuilder = (w, h, a) => {
 
   return [
     { d: smooth(lead), from: 0, to: t1 },
-    // the thread splits at the wingtip: one strand down the chest, one along the feathers and tail…
-    { d: smooth(cusped(chest)), from: t1, to: t2 },
+    // the thread splits at the tail: one strand up the back, round the wing and down the chest,
+    // the other through the tail feathers and loop…
     { d: smooth(cusped(wing)), from: t1, to: t2 },
+    { d: smooth(cusped(tail)), from: t1, to: t2 },
     // …and rejoins at the belly
     { d: smooth(cusped(main)), from: t2, to: HERO_STOP },
     // below the cue: hand over to the next section as you scroll

@@ -17,6 +17,8 @@ export const site: SiteContent = {
     lines: ["A product designer", "working across", "digital experiences", "and intelligent", "systems."],
     support: "Lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod tempor.",
     scrollCue: "Scroll to follow the thread",
+    // The thread's bird hovers over the first occurrence of this text in the headline.
+    birdOver: "U",
   },
 
   practice: {

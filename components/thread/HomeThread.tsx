@@ -66,6 +66,23 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           const a = n.getBoundingClientRect();
           anchors[n.dataset.anchor!] = { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
         });
+        // Text anchors: the box of the first match of `data-anchor-char` inside the element (x only is
+        // reliable here, as heading lines may still be sliding in).
+        el.querySelectorAll<HTMLElement>("[data-anchor-char]").forEach((n) => {
+          const want = n.dataset.anchorChar;
+          if (!want) return;
+          const walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+          for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+            const i = t.textContent?.indexOf(want) ?? -1;
+            if (i < 0) continue;
+            const range = document.createRange();
+            range.setStart(t, i);
+            range.setEnd(t, i + want.length);
+            const a = range.getBoundingClientRect();
+            anchors[`${n.dataset.anchor}Char`] = { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+            break;
+          }
+        });
         // The header is fixed, so place the logo as it sits when the page is at the top.
         const logo = document.querySelector<HTMLElement>("[data-thread-start]");
         if (el.dataset.scene === "hero" && logo) {

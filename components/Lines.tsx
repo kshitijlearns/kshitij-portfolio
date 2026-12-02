@@ -19,12 +19,14 @@ type Props = {
   nowrap?: boolean;
   /** Marks the heading as a thread anchor (see components/thread/shapes.ts). */
   anchor?: string;
+  /** Also anchor `<anchor>Char` to the first occurrence of this text inside the heading. */
+  anchorChar?: string;
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** A heading whose lines slide up out of a mask, one after another. */
-export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor }: Props) {
+export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar }: Props) {
   const Tag = motion[as];
   const [ready, setReady] = useState(!afterLoader);
   useEffect(() => {
@@ -35,6 +37,7 @@ export function Lines({ lines, as = "h2", id, className = "", indents, accentLas
     <Tag
       id={id}
       data-anchor={anchor}
+      data-anchor-char={anchorChar}
       className={className}
       initial="hidden"
       {...(afterLoader ? { animate: ready ? "show" : "hidden" } : { whileInView: "show" })}
