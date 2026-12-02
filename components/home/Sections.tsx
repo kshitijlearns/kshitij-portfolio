@@ -22,7 +22,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
         alt=""
         width={587}
         height={1056}
-        className="pointer-events-none absolute bottom-[13vh] left-[max(1.5rem,3vw)] hidden h-[50vh] w-auto max-w-[19vw] object-contain object-left-bottom [animation:page-in_1.2s_0.6s_backwards] md:block"
+        className="pointer-events-none absolute bottom-[13vh] left-[7vw] hidden h-[57vh] w-auto max-w-[21vw] object-contain object-left-bottom [animation:page-in_1.2s_0.6s_backwards] md:block"
       />
       <Lines
         nowrap
