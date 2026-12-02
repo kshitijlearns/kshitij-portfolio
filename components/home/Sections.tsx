@@ -21,6 +21,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
         as="h1"
         anchor="headline"
         anchorChar={hero.birdOver}
+        highlight={hero.highlight}
         afterLoader
         lines={hero.lines}
         className="display relative z-10 self-end text-right text-[7.4vw] uppercase leading-[0.8] tracking-[-0.07em] [font-variation-settings:'wdth'_114] md:text-[5.6vw]"

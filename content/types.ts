@@ -23,6 +23,8 @@ export type SiteContent = {
     scrollCue: string;
     /** Text in the headline the thread's bird hovers over (first match). */
     birdOver?: string;
+    /** Phrases in the headline shown in the accent colour. */
+    highlight?: string[];
   };
 
   /** Light intro under the hero, with the thread-drawn diagram. */

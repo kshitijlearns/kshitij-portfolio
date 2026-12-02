@@ -21,12 +21,30 @@ type Props = {
   anchor?: string;
   /** Also anchor `<anchor>Char` to the first occurrence of this text inside the heading. */
   anchorChar?: string;
+  /** Phrases to set in the accent colour (case-insensitive). */
+  highlight?: string[];
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** Wrap any of `phrases` found in `line` in an accent-coloured span. */
+function accented(line: string, phrases?: string[]) {
+  const list = phrases?.filter(Boolean);
+  if (!list?.length) return line;
+  const esc = list.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return line.split(new RegExp(`(${esc.join("|")})`, "i")).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="text-accent">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** A heading whose lines slide up out of a mask, one after another. */
-export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar }: Props) {
+export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar, highlight }: Props) {
   const Tag = motion[as];
   const [ready, setReady] = useState(!afterLoader);
   useEffect(() => {
@@ -51,7 +69,7 @@ export function Lines({ lines, as = "h2", id, className = "", indents, accentLas
             variants={{ hidden: { y: "105%" }, show: { y: "0%" } }}
             transition={{ duration: 1, ease }}
           >
-            {line}
+            {accented(line, highlight)}
           </motion.span>
         </span>
       ))}

@@ -19,6 +19,8 @@ export const site: SiteContent = {
     scrollCue: "Scroll to follow the thread",
     // The thread's bird hovers over the first occurrence of this text in the headline.
     birdOver: "U",
+    // Words in the headline set in the accent colour.
+    highlight: ["product designer", "digital experiences"],
   },
 
   practice: {
