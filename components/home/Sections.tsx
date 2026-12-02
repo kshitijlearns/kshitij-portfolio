@@ -15,13 +15,13 @@ import { Tangle } from "./Tangle";
 export function Hero({ hero }: { hero: SiteContent["hero"] }) {
   const lenis = useLenis();
   return (
-    <section data-scene="hero" data-weave aria-label="Introduction" className="scene theme-dark px-page relative flex h-[100svh] min-h-[560px] flex-col justify-between overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
+    <section data-scene="hero" data-weave aria-label="Introduction" className="scene theme-dark px-page relative flex h-[100svh] min-h-[560px] flex-col justify-end gap-[6vh] overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
       <Lines
         nowrap
         as="h1"
         afterLoader
         lines={hero.lines}
-        className="display relative z-10 text-[12.6vw] uppercase leading-[0.78] tracking-[-0.085em] [font-variation-settings:'wdth'_114] md:text-[12.6vw]"
+        className="display relative z-10 self-end text-right text-[7.4vw] uppercase leading-[0.8] tracking-[-0.07em] [font-variation-settings:'wdth'_114] md:text-[5.6vw]"
       />
       <div className="relative z-10 flex items-end justify-between gap-6">
         <p className="max-w-[30rem] font-mono text-[0.8rem] leading-relaxed [animation:page-in_1s_1.2s_backwards] md:text-[0.9rem]">

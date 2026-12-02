@@ -13,7 +13,8 @@ export const site: SiteContent = {
   },
 
   hero: {
-    lines: ["Lorem ipsum", "dolor sit", "amet elit."],
+    // One entry per line of the headline. Keep lines short: the headline never wraps on its own.
+    lines: ["A product designer", "working across", "digital experiences", "and intelligent", "systems."],
     support: "Lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod tempor.",
     scrollCue: "Scroll to follow the thread",
   },
