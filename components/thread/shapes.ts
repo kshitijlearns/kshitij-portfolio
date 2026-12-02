@@ -141,7 +141,7 @@ const hero: LegBuilder = (w, h, a) => {
     stop,
   ];
 
-  const main = spaced([...body, ...out], 10);
+  const main = spaced([...body, ...out], 4);
   const total = len(lead) + len(wing) + len(main);
   const t1 = (HERO_STOP * len(lead)) / total;
   const t2 = (HERO_STOP * (len(lead) + len(wing))) / total;
