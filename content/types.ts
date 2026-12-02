@@ -25,6 +25,8 @@ export type SiteContent = {
     birdOver?: string;
     /** Phrases in the headline shown in the accent colour. */
     highlight?: string[];
+    /** Per headline line, sideways slide (vw) over the first screen of scrolling. */
+    drift?: number[];
   };
 
   /** Light intro under the hero, with the thread-drawn diagram. */

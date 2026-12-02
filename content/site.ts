@@ -21,6 +21,8 @@ export const site: SiteContent = {
     birdOver: "U",
     // Words in the headline set in the accent colour.
     highlight: ["product designer", "digital experiences"],
+    // Per line: how far (vw) it slides as you scroll the first screen. + right, − left.
+    drift: [6, 0, -6, 0, 0],
   },
 
   practice: {

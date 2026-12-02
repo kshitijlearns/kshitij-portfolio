@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
 import { onLoaderDone } from "./thread/loaded";
 
@@ -23,9 +23,25 @@ type Props = {
   anchorChar?: string;
   /** Phrases to set in the accent colour (case-insensitive). */
   highlight?: string[];
+  /** Per line: how far (vw) it slides sideways over the first screen of scrolling. + is right, − is left. */
+  drift?: number[];
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
+
+/** One line of a heading; with `drift`, it slides sideways as the page scrolls. */
+function Row({ drift, className, style, children }: { drift: number; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  const { scrollY } = useScroll();
+  const reduce = useReducedMotion();
+  const [vh, setVh] = useState(900);
+  useEffect(() => setVh(window.innerHeight), []);
+  const x = useTransform(scrollY, [0, vh], ["0vw", `${drift}vw`]);
+  return (
+    <motion.span className={className} style={{ ...style, x: drift && !reduce ? x : undefined }}>
+      {children}
+    </motion.span>
+  );
+}
 
 /** Wrap any of `phrases` found in `line` in an accent-coloured span. */
 function accented(line: string, phrases?: string[]) {
@@ -44,7 +60,7 @@ function accented(line: string, phrases?: string[]) {
 }
 
 /** A heading whose lines slide up out of a mask, one after another. */
-export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar, highlight }: Props) {
+export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar, highlight, drift }: Props) {
   const Tag = motion[as];
   const [ready, setReady] = useState(!afterLoader);
   useEffect(() => {
@@ -63,7 +79,7 @@ export function Lines({ lines, as = "h2", id, className = "", indents, accentLas
       transition={{ staggerChildren: 0.09 }}
     >
       {lines.map((line, i) => (
-        <span key={i} className={`block overflow-hidden pb-[0.06em] ${nowrap ? "whitespace-nowrap" : ""}`} style={{ paddingLeft: indents?.[i] ? `${indents[i]}em` : undefined }}>
+        <Row key={i} drift={drift?.[i] ?? 0} className={`block overflow-hidden pb-[0.06em] ${nowrap ? "whitespace-nowrap" : ""}`} style={{ paddingLeft: indents?.[i] ? `${indents[i]}em` : undefined }}>
           <motion.span
             className={`block ${accentLast && i === lines.length - 1 ? "text-accent" : ""}`}
             variants={{ hidden: { y: "105%" }, show: { y: "0%" } }}
@@ -71,7 +87,7 @@ export function Lines({ lines, as = "h2", id, className = "", indents, accentLas
           >
             {accented(line, highlight)}
           </motion.span>
-        </span>
+        </Row>
       ))}
     </Tag>
   );
