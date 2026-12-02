@@ -16,7 +16,8 @@ export type Pt = { x: number; y: number };
 export type Box = Pt & { w: number; h: number };
 export type Anchors = Record<string, Box>;
 /** A piece of a leg. Strands with overlapping from/to ranges draw at the same time (the thread splits). */
-export type Strand = { d: string; from?: number; to?: number };
+/** `width` overrides the thread's stroke width for this strand (px). */
+export type Strand = { d: string; from?: number; to?: number; width?: number };
 export type LegBuilder = (w: number, h: number, a: Anchors, variant: number, untangle: number) => Strand[];
 
 export const EDGE = 0.88;
@@ -62,7 +63,8 @@ export function rng(seed: number) {
 /* ------------------------------------------------------------------ */
 
 /** Hero: from a dot under the initials, under the bird and up into it, through it, and down to the scroll cue. */
-const BIRD_TILT = 48; // degrees clockwise: the bird pitches forward into flight
+const BIRD_TILT = 75; // degrees clockwise: the bird flies level, head forward
+const THREAD_THIN = 1.1; // stroke width while the thread draws the bird (the thread is 2.2)
 const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the top (matches the pen at 70% of the screen)
 
 const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
@@ -133,7 +135,7 @@ const hero: LegBuilder = (w, h, a) => {
     P(s.x + run * 0.4, s.y + (floor - s.y) * 0.62),
     P(e0.x - bw * 0.32, floor),
     P(e0.x - bw * 0.08, floor - h * 0.004),
-    ...entry,
+    e0,
   ];
 
   // Out: off the back to the right, down the right margin, ending just above the scroll cue's dot.
@@ -148,19 +150,26 @@ const hero: LegBuilder = (w, h, a) => {
     stop,
   ];
 
-  const main = spaced([...body, ...out], 4);
-  const total = len(lead) + len(wing) + len(main);
-  const t1 = (HERO_STOP * len(lead)) / total;
-  const t2 = (HERO_STOP * (len(lead) + len(wing))) / total;
+  const leave = spaced([body[body.length - 1], ...out], 4);
+
+  // One timeline through the leg, in order: in, sweep, bird (wing and tail together), head, out.
+  const parts = [len(lead), len(entry), len(wing), len(body), len(leave)];
+  const total = parts.reduce((n, x) => n + x, 0);
+  const at = (n: number) => (HERO_STOP * parts.slice(0, n).reduce((m, x) => m + x, 0)) / total;
+  const thin = THREAD_THIN;
 
   return [
-    { d: smooth(lead), from: 0, to: t1 },
-    // the thread splits at the tail: one strand up the back, round the wing and down the chest,
+    { d: smooth(lead), from: 0, to: at(1) },
+    // the thread goes fine as it enters the bird…
+    { d: smooth(entry), from: at(1), to: at(2), width: thin },
+    // …splits at the tail: one strand up the back, round the wing and down the chest,
     // the other through the tail feathers and loop…
-    { d: smooth(cusped(wing)), from: t1, to: t2 },
-    { d: smooth(cusped(tail)), from: t1, to: t2 },
-    // …and rejoins at the belly
-    { d: smooth(cusped(main)), from: t2, to: HERO_STOP },
+    { d: smooth(cusped(wing)), from: at(2), to: at(3), width: thin },
+    { d: smooth(cusped(tail)), from: at(2), to: at(3), width: thin },
+    // …rejoins at the belly for the head…
+    { d: smooth(cusped(body)), from: at(3), to: at(4), width: thin },
+    // …and leaves off the top wing at full weight, down to the scroll cue
+    { d: smooth(leave), from: at(4), to: HERO_STOP },
     // below the cue: hand over to the next section as you scroll
     { d: smooth([stop, P(stop.x + 8, cue.y + cue.h + 18), P(w * EDGE, h)]), from: HERO_STOP, to: 1 },
   ];

@@ -18,7 +18,7 @@ const MAX_TIPS = 2;
 
 type Leg = { name: LegName; variant: number; top: number; w: number; h: number; anchors: Anchors; weave: boolean };
 /** One drawable piece of the thread. `from`/`to` = slice of its leg's progress. */
-type Piece = { leg: number; d: string; from: number; to: number };
+type Piece = { leg: number; d: string; from: number; to: number; width?: number };
 
 const UntangleContext = createContext<MotionValue<number> | null>(null);
 /** 0 = knotted, 1 = pulled straight. Drive it from the contact section's drag area. */
@@ -100,7 +100,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
         };
         const i = nextLegs.push(leg) - 1;
         for (const s of LEGS[leg.name](leg.w, leg.h, anchors, leg.variant, 0)) {
-          nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1 });
+          nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1, width: s.width });
         }
       });
       setSize({ w: r.width, h: r.height });
@@ -205,7 +205,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       <div ref={ref} className="relative isolate">
         <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 -z-10 overflow-visible" width={size.w} height={size.h}>
           {pieces.map((piece, i) => (
-            <path key={i} ref={(el) => void (back.current[i] = el)} d={piece.d} transform={`translate(0 ${legs[piece.leg].top})`} {...pathProps} />
+            <path key={i} ref={(el) => void (back.current[i] = el)} d={piece.d} transform={`translate(0 ${legs[piece.leg].top})`} {...pathProps} strokeWidth={piece.width ?? pathProps.strokeWidth} />
           ))}
         </svg>
 
@@ -222,7 +222,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           <g clipPath={`url(#${clipId})`}>
             {pieces.map((piece, i) =>
               legs[piece.leg].weave ? (
-                <path key={i} ref={(el) => void (front.current[i] = el)} d={piece.d} transform={`translate(0 ${legs[piece.leg].top})`} {...pathProps} />
+                <path key={i} ref={(el) => void (front.current[i] = el)} d={piece.d} transform={`translate(0 ${legs[piece.leg].top})`} {...pathProps} strokeWidth={piece.width ?? pathProps.strokeWidth} />
               ) : null,
             )}
           </g>
