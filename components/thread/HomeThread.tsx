@@ -3,7 +3,7 @@
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion, type MotionValue } from "framer-motion";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { onLoaderDone } from "./loaded";
-import { LEGS, type Anchors, type LegName } from "./shapes";
+import { LEGS, THREAD_WIDTH, type Anchors, type LegName } from "./shapes";
 
 /** Where the pen tip sits, as a fraction of the viewport height. */
 const TIP_AT = 0.7;
@@ -192,7 +192,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   const pathProps = {
     fill: "none",
     stroke: "var(--accent)",
-    strokeWidth: 2.2,
+    strokeWidth: THREAD_WIDTH,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     pathLength: 1,

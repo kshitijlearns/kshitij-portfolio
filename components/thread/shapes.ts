@@ -25,16 +25,17 @@ export const EDGE = 0.88;
 const f = (n: number) => Math.round(n * 10) / 10;
 const P = (x: number, y: number): Pt => ({ x, y });
 
-/** Smooth path through points (Catmull–Rom → cubic Bézier). */
-export function smooth(points: Pt[], tension = 0.5, move = true): string {
-  if (points.length < 2) return "";
-  let d = move ? `M${f(points[0].x)},${f(points[0].y)}` : "";
+type Bez = [Pt, Pt, Pt, Pt];
+
+/** Catmull–Rom through the points as cubic Bézier segments. */
+function beziers(points: Pt[], tension = 0.5): Bez[] {
+  const out: Bez[] = [];
+  const t = tension / 3;
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[i - 1] ?? points[i];
     const p1 = points[i];
     const p2 = points[i + 1];
     const p3 = points[i + 2] ?? p2;
-    const t = tension / 3;
     // Handles follow the Catmull-Rom tangent, but are capped at half the segment so a short step
     // next to a long one can't overshoot into a loop.
     const seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
@@ -44,9 +45,79 @@ export function smooth(points: Pt[], tension = 0.5, move = true): string {
     };
     const [ax, ay] = cap((p2.x - p0.x) * t, (p2.y - p0.y) * t);
     const [bx, by] = cap((p3.x - p1.x) * t, (p3.y - p1.y) * t);
-    d += ` C${f(p1.x + ax)},${f(p1.y + ay)} ${f(p2.x - bx)},${f(p2.y - by)} ${f(p2.x)},${f(p2.y)}`;
+    out.push([p1, P(p1.x + ax, p1.y + ay), P(p2.x - bx, p2.y - by), p2]);
   }
+  return out;
+}
+
+/** Smooth path through points (Catmull–Rom → cubic Bézier). */
+export function smooth(points: Pt[], tension = 0.5, move = true): string {
+  if (points.length < 2) return "";
+  let d = move ? `M${f(points[0].x)},${f(points[0].y)}` : "";
+  for (const [, c1, c2, e] of beziers(points, tension)) d += ` C${f(c1.x)},${f(c1.y)} ${f(c2.x)},${f(c2.y)} ${f(e.x)},${f(e.y)}`;
   return d;
+}
+
+/** Points along the smooth curve through `points`, about `step` px apart. */
+function sampled(points: Pt[], step = 2.5): Pt[] {
+  const out: Pt[] = [points[0]];
+  for (const [a, b, c, d] of beziers(points)) {
+    const n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.y - a.y) + Math.hypot(c.x - b.x, c.y - b.y) + Math.hypot(d.x - c.x, d.y - c.y)) / step));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const u = 1 - t;
+      out.push(P(u * u * u * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t * t * t * d.x, u * u * u * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t * t * t * d.y));
+    }
+  }
+  return out;
+}
+
+/**
+ * One continuous run of thread whose width changes along it. SVG strokes have a single width, so
+ * the run is cut into short pieces wherever the width moves on; the pieces share end points and
+ * round caps, so it reads as one line that swells or thins. `width(s)` gives the width at `s` px
+ * along the run; the pieces split [from, to] of the leg between them by length.
+ */
+function tapered(dense: Pt[], width: (s: number) => number, from: number, to: number): Strand[] {
+  const arc = [0];
+  for (let i = 1; i < dense.length; i++) arc.push(arc[i - 1] + Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y));
+  const total = arc[arc.length - 1] || 1;
+  const out: Strand[] = [];
+  let start = 0;
+  let wNow = width(0);
+  const flush = (end: number) => {
+    if (end <= start) return;
+    out.push({
+      d: polyline(dense.slice(start, end + 1)),
+      from: from + ((to - from) * arc[start]) / total,
+      to: from + ((to - from) * arc[end]) / total,
+      width: Math.round(wNow * 100) / 100,
+    });
+    start = end;
+  };
+  for (let i = 1; i < dense.length; i++) {
+    const w = width(arc[i]);
+    if (Math.abs(w - wNow) > 0.05) {
+      flush(i);
+      wNow = w;
+    }
+  }
+  flush(dense.length - 1);
+  return out;
+}
+
+/** Arc length along `dense` at the point nearest `p`, searching only past `after` px. */
+function arcAt(dense: Pt[], p: Pt, after = 0): number {
+  let s = 0;
+  let best = Infinity;
+  let at = 0;
+  for (let i = 1; i < dense.length; i++) {
+    s += Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y);
+    if (s < after) continue;
+    const d = Math.hypot(dense[i].x - p.x, dense[i].y - p.y);
+    if (d < best) [best, at] = [d, s];
+  }
+  return at;
 }
 
 const polyline = (pts: Pt[]) => pts.map((p, i) => `${i ? "L" : "M"}${f(p.x)},${f(p.y)}`).join(" ");
@@ -64,7 +135,10 @@ export function rng(seed: number) {
 
 /** Hero: from a dot under the initials, under the bird and up into it, through it, and down to the scroll cue. */
 const BIRD_TILT = 75; // degrees clockwise: the bird flies level, head forward
-const THREAD_THIN = 1.1; // stroke width while the thread draws the bird (the thread is 2.2)
+/** The thread's stroke width (px). */
+export const THREAD_WIDTH = 2.2;
+const THREAD_THIN = 1.1; // stroke width while the thread draws the bird
+const TAPER = 140; // px over which the thread thins into the bird and swells back out of it
 const HERO_STOP = 0.7; // share of the hero leg drawn when the page is at the top (matches the pen at 70% of the screen)
 
 const len = (pts: Pt[]) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
@@ -152,24 +226,29 @@ const hero: LegBuilder = (w, h, a) => {
 
   const leave = spaced([body[body.length - 1], ...out], 4);
 
-  // One timeline through the leg, in order: in, sweep, bird (wing and tail together), head, out.
-  const parts = [len(lead), len(entry), len(wing), len(body), len(leave)];
+  // Two continuous runs, each smoothed as one curve so there's no kink where the thread meets the bird:
+  // in (lead + sweep into the tail), and head-and-out (crown, back wing, off the top wing, down to the cue).
+  // The width eases between full and fine over TAPER px, so the change reads as one line.
+  const ease = (x: number) => x * x * (3 - 2 * x);
+  const lerp = (a: number, b: number, x: number) => a + (b - a) * ease(Math.min(1, Math.max(0, x)));
+  const runIn = sampled([...lead, ...entry.slice(1)]);
+  const sIn = arcAt(runIn, e0, len(lead) * 0.8);
+  const runOut = sampled([...cusped(body), ...leave.slice(1)]);
+  const sOut = arcAt(runOut, body[body.length - 1], len(body) * 0.9);
+
+  const parts = [len(runIn), len(wing), len(runOut)];
   const total = parts.reduce((n, x) => n + x, 0);
   const at = (n: number) => (HERO_STOP * parts.slice(0, n).reduce((m, x) => m + x, 0)) / total;
-  const thin = THREAD_THIN;
 
   return [
-    { d: smooth(lead), from: 0, to: at(1) },
-    // the thread goes fine as it enters the bird…
-    { d: smooth(entry), from: at(1), to: at(2), width: thin },
+    // in at full weight, fining down as it rises into the tail…
+    ...tapered(runIn, (x) => lerp(THREAD_WIDTH, THREAD_THIN, (x - (sIn - TAPER)) / TAPER), 0, at(1)),
     // …splits at the tail: one strand up the back, round the wing and down the chest,
     // the other through the tail feathers and loop…
-    { d: smooth(cusped(wing)), from: at(2), to: at(3), width: thin },
-    { d: smooth(cusped(tail)), from: at(2), to: at(3), width: thin },
-    // …rejoins at the belly for the head…
-    { d: smooth(cusped(body)), from: at(3), to: at(4), width: thin },
-    // …and leaves off the top wing at full weight, down to the scroll cue
-    { d: smooth(leave), from: at(4), to: HERO_STOP },
+    { d: smooth(cusped(wing)), from: at(1), to: at(2), width: THREAD_THIN },
+    { d: smooth(cusped(tail)), from: at(1), to: at(2), width: THREAD_THIN },
+    // …rejoins at the belly, draws the head, and swells back to full weight as it leaves the top wing
+    ...tapered(runOut, (x) => lerp(THREAD_THIN, THREAD_WIDTH, (x - sOut) / TAPER), at(2), HERO_STOP),
     // below the cue: hand over to the next section as you scroll
     { d: smooth([stop, P(stop.x + 8, cue.y + cue.h + 18), P(w * EDGE, h)]), from: HERO_STOP, to: 1 },
   ];
