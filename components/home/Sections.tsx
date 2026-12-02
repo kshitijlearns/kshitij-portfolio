@@ -16,6 +16,14 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
   const lenis = useLenis();
   return (
     <section data-scene="hero" data-weave aria-label="Introduction" className="scene theme-dark px-page relative flex h-[100svh] min-h-[560px] flex-col justify-end gap-[6vh] overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
+      {/* A stack of old TVs, with Kshitij on the top screen. Decorative: the headline says who this is. */}
+      <img
+        src="/hero/tv-stack.webp"
+        alt=""
+        width={587}
+        height={1056}
+        className="pointer-events-none absolute bottom-[13vh] left-[max(1.5rem,3vw)] hidden h-[62vh] w-auto max-w-[24vw] object-contain object-left-bottom [animation:page-in_1.2s_0.6s_backwards] md:block"
+      />
       <Lines
         nowrap
         as="h1"
