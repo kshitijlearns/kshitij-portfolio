@@ -109,14 +109,13 @@ const hero: LegBuilder = (w, h, a) => {
   // (approached along the sweep's own direction, so it flows in from beneath whatever the tilt).
   const s = P(logo.x + logo.w * 0.85, logo.y + logo.h + 16);
   const run = e0.x - s.x;
-  const dn = Math.hypot(entry[1].x - e0.x, entry[1].y - e0.y) || 1;
-  const dir = { x: (entry[1].x - e0.x) / dn, y: (entry[1].y - e0.y) / dn };
-  const back = (d: number) => P(e0.x - dir.x * d, Math.min(e0.y - dir.y * d, head.y - h * 0.012));
+  // Scoop under the tail along a low floor, then rise into the sweep.
+  const floor = Math.min(e0.y + h * 0.035, head.y - h * 0.012);
   const lead = [
     s,
-    P(s.x + run * 0.35, s.y + (back(bw * 0.3).y - s.y) * 0.45),
-    back(bw * 0.3),
-    back(bw * 0.12),
+    P(s.x + run * 0.4, s.y + (floor - s.y) * 0.62),
+    P(e0.x - bw * 0.32, floor),
+    P(e0.x - bw * 0.08, floor - h * 0.004),
     ...entry,
   ];
 
