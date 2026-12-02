@@ -34,9 +34,16 @@ export function smooth(points: Pt[], tension = 0.5, move = true): string {
     const p2 = points[i + 1];
     const p3 = points[i + 2] ?? p2;
     const t = tension / 3;
-    d += ` C${f(p1.x + (p2.x - p0.x) * t)},${f(p1.y + (p2.y - p0.y) * t)} ${f(p2.x - (p3.x - p1.x) * t)},${f(
-      p2.y - (p3.y - p1.y) * t,
-    )} ${f(p2.x)},${f(p2.y)}`;
+    // Handles follow the Catmull-Rom tangent, but are capped at half the segment so a short step
+    // next to a long one can't overshoot into a loop.
+    const seg = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const cap = (dx: number, dy: number) => {
+      const m = Math.hypot(dx, dy);
+      return m > seg / 2 && m > 0 ? [(dx * seg) / 2 / m, (dy * seg) / 2 / m] : [dx, dy];
+    };
+    const [ax, ay] = cap((p2.x - p0.x) * t, (p2.y - p0.y) * t);
+    const [bx, by] = cap((p3.x - p1.x) * t, (p3.y - p1.y) * t);
+    d += ` C${f(p1.x + ax)},${f(p1.y + ay)} ${f(p2.x - bx)},${f(p2.y - by)} ${f(p2.x)},${f(p2.y)}`;
   }
   return d;
 }
