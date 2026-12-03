@@ -39,7 +39,7 @@ export const site: SiteContent = {
     drift: [-4, 4, -4],
     disciplines: [
       {
-        title: "Lorem ipsum",
+        title: "Product design",
         items: [
           { title: "Lorem Ipsum", description: "Dolor sit amet consectetur." },
           { title: "Adipiscing Elit", description: "Sed do eiusmod tempor incididunt ut labore." },
@@ -49,7 +49,7 @@ export const site: SiteContent = {
         ],
       },
       {
-        title: "Dolor sit",
+        title: "Intelligence engineering",
         items: [
           { title: "Velit Esse", description: "Cillum dolore eu fugiat nulla." },
           { title: "Excepteur Sint", description: "Occaecat cupidatat non proident sunt in." },

@@ -145,7 +145,7 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
           </span>
         ))}
         {[left, right].map((d, k) => (
-          <h3 key={d.title} data-reveal-at={SPLIT_AT} className={`reveal kicker absolute top-[2%] text-accent ${k === 0 ? "right-[calc(100%+3rem)] text-right" : "left-[calc(100%+3rem)]"}`}>
+          <h3 key={d.title} data-reveal-at={SPLIT_AT} className={`reveal kicker absolute top-[2%] whitespace-nowrap text-[1.05rem] text-fg ${k === 0 ? "right-[calc(100%+3rem)] text-right" : "left-[calc(100%+3rem)]"}`}>
             {d.title}
           </h3>
         ))}
@@ -173,7 +173,7 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
       <div className="relative z-10 grid gap-12 md:hidden">
         {[left, right].map((d) => (
           <div key={d.title}>
-            <h3 className="kicker mb-4 text-accent">{d.title}</h3>
+            <h3 className="kicker mb-4 text-[1.05rem] text-fg">{d.title}</h3>
             <ul>
               {d.items.map((it) => (
                 <li key={it.title} className="border-t border-line py-4">
