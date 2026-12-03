@@ -7,6 +7,10 @@ import { LEGS, THREAD_WIDTH, type Anchors, type LegName } from "./shapes";
 
 /** Where the pen tip sits, as a fraction of the viewport height. */
 const TIP_AT = 0.7;
+/** The drawn line never reaches further down the screen than this (fraction of viewport height)… */
+const TIP_MAX = 0.82;
+/** …and never trails above this, so the pen tip is always on screen. */
+const TIP_MIN = 0.12;
 /** Horizontal bands (fraction of width) where the thread passes OVER big titles. */
 const WEAVE_BANDS: [number, number][] = [
   [0.12, 0.2],
@@ -48,6 +52,9 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   const back = useRef<(SVGPathElement | null)[]>([]);
   const front = useRef<(SVGPathElement | null)[]>([]);
   const lengths = useRef<number[]>([]);
+  /** Per piece: sample spacing, the furthest-down page-y reached by each sample, and the furthest-up page-y still to come after it. */
+  const samples = useRef<{ step: number; maxY: Float32Array; minAfter: Float32Array }[]>([]);
+  const layoutKey = useRef("");
   const tips = useRef<(SVGCircleElement | null)[]>([]);
   const startDot = useRef<SVGCircleElement>(null);
   /** Elements marked data-reveal-at="<leg progress 0–1>": shown once the thread has drawn that far through their scene. */
@@ -110,6 +117,10 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
         }
       });
       reveals.current = nextReveals;
+      // Re-measuring is cheap; rebuilding the paths (and re-sampling them) is not, so skip it when nothing moved.
+      const key = `${Math.round(r.width)}x${Math.round(r.height)}|${nextLegs.map((l) => Math.round(l.top)).join(",")}|${nextPieces.map((p) => p.d).join("|")}`;
+      if (key === layoutKey.current) return;
+      layoutKey.current = key;
       setSize({ w: r.width, h: r.height });
       setLegs(nextLegs);
       setPieces(nextPieces);
@@ -125,7 +136,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   const update = useCallback(() => {
     const root = ref.current;
     if (!root || !pieces.length) return;
-    const vh = window.innerHeight;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
     const scrolled = -root.getBoundingClientRect().top;
     const max = root.offsetHeight - vh;
     // In the last screen of scrolling the pen speeds up so the thread finishes at the bottom.
@@ -137,12 +148,47 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     const knotOpen = untangle.get() > 0.001;
     if (startDot.current) startDot.current.style.opacity = introP > 0.001 ? "1" : "0";
 
-    const active: { i: number; p: number }[] = [];
-    pieces.forEach((piece, i) => {
+    // Keep the pen tip on screen: the line may not reach below TIP_MAX or trail above TIP_MIN.
+    const hiY = (scrolled + vh * Math.max(TIP_MAX, TIP_AT + (1 - TIP_AT) * endBoost)) * introP;
+    const loY = (scrolled + vh * TIP_MIN) * introP;
+
+    const ps = pieces.map((piece, i) => {
       const leg = legs[piece.leg];
       const legP = Math.min(1, Math.max(0, (pen - leg.top) / leg.h));
       let p = Math.min(1, Math.max(0, (legP - piece.from) / (piece.to - piece.from)));
-      if (leg.name === "knot" && knotOpen) p = 1;
+      if (leg.name === "knot" && knotOpen) return 1;
+      const smp = samples.current[i];
+      const len = lengths.current[i];
+      if (reduce || !smp || !len) return p;
+      const { step, maxY, minAfter } = smp;
+      // Furthest the line may reach: nothing drawn so far below hiY (maxY only grows along the path).
+      let a = 0, b = maxY.length;
+      while (a < b) { const m = (a + b) >> 1; if (maxY[m] <= hiY) a = m + 1; else b = m; }
+      // every sample above hiY: the whole piece may draw (samples stop just short of its true end)
+      const lenHi = a >= maxY.length ? len : Math.min(len, Math.max(0, (a - 1) * step));
+      // Least it may have drawn: from the tip on, the rest of the line is still on screen (minAfter only grows).
+      a = 0; b = maxY.length;
+      while (a < b) { const m = (a + b) >> 1; if (minAfter[m] < loY) a = m + 1; else b = m; }
+      const lenLo = a >= maxY.length ? len : Math.min(len, a * step);
+      // If a tall shape (the knot) can't satisfy both, keeping the tip on screen wins.
+      p = Math.max(Math.min(p * len, lenHi), lenLo) / len;
+      return p > 0.999 ? 1 : p;
+    });
+
+    // One unbroken line: a piece starts only once everything before it has finished.
+    pieces.forEach((piece, i) => {
+      for (let j = 0; j < pieces.length; j++) {
+        const q = pieces[j];
+        const before = q.leg < piece.leg || (q.leg === piece.leg && q.to <= piece.from && j !== i);
+        if (before && ps[j] < 1) {
+          ps[i] = 0;
+          break;
+        }
+      }
+    });
+
+    const active: { i: number; p: number }[] = [];
+    ps.forEach((p, i) => {
       for (const el of [back.current[i], front.current[i]]) {
         if (!el) continue;
         el.style.strokeDashoffset = String(1 - p);
@@ -151,9 +197,11 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       if (p > 0 && p < 1) active.push({ i, p });
     });
 
+    // Reveals follow the line as actually drawn: "at" is a share of the leg, so find the piece covering it.
     for (const { el, leg, at } of reveals.current) {
-      const l = legs[leg];
-      const shown = l && pen >= l.top + l.h * at ? "true" : "false";
+      const i = pieces.findIndex((q) => q.leg === leg && q.from <= at && at <= q.to);
+      const need = i < 0 ? 1 : (at - pieces[i].from) / (pieces[i].to - pieces[i].from);
+      const shown = i >= 0 && ps[i] >= need - 0.001 ? "true" : "false";
       if (el.dataset.shown !== shown) el.dataset.shown = shown;
     }
 
@@ -174,6 +222,20 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     lengths.current = back.current.map((p) => p?.getTotalLength() ?? 0);
+    samples.current = back.current.map((path, i) => {
+      const len = lengths.current[i];
+      const top = legs[pieces[i]?.leg]?.top ?? 0;
+      const step = Math.max(6, len / 400); // ~400 samples a piece keeps this cheap; bounds are exact to a few px
+      const maxY = new Float32Array(Math.floor(len / step) + 1);
+      const ys = new Float32Array(maxY.length);
+      for (let k = 0; k < ys.length; k++) ys[k] = path ? path.getPointAtLength(k * step).y + top : 0;
+      const minAfter = new Float32Array(ys.length);
+      let m = -Infinity;
+      for (let k = 0; k < ys.length; k++) maxY[k] = m = Math.max(m, ys[k]);
+      m = Infinity;
+      for (let k = ys.length - 1; k >= 0; k--) minAfter[k] = m = Math.min(m, ys[k]);
+      return { step, maxY, minAfter };
+    });
     // Scroll events already arrive at most once per frame, so draw directly.
     update();
     window.addEventListener("scroll", update, { passive: true });
