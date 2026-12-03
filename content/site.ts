@@ -35,7 +35,7 @@ export const site: SiteContent = {
   },
 
   capabilities: {
-    lines: ["I design the experience.", "And the intelligence", "behind it."],
+    lines: ["From the interface", "to the architecture", "behind it."],
     drift: [-4, 4, -4],
     disciplines: [
       {
