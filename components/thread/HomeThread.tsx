@@ -11,6 +11,12 @@ const TIP_AT = 0.7;
 const TIP_MAX = 0.82;
 /** …and never trails above this, so the pen tip is always on screen. */
 const TIP_MIN = 0.12;
+/** The drawn end glides toward where the scroll says it should be: at most this fast (px/s)… */
+const GLIDE_SPEED = 850;
+/** …or this share of the remaining distance per second, whichever is faster (so big jumps still catch up). */
+const GLIDE_CATCH_UP = 0.8;
+/** Below the speed cap, how quickly it settles (1/s). */
+const GLIDE_EASE = 9;
 /** Horizontal bands (fraction of width) where the thread passes OVER big titles. */
 const WEAVE_BANDS: [number, number][] = [
   [0.12, 0.2],
@@ -55,6 +61,12 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   /** Per piece: sample spacing, the furthest-down page-y reached by each sample, and the furthest-up page-y still to come after it. */
   const samples = useRef<{ step: number; maxY: Float32Array; minAfter: Float32Array }[]>([]);
   const layoutKey = useRef("");
+  /** The thread as one distance from start to end: consecutive stages, parallel strands sharing a stage. */
+  const stages = useRef<{ start: number; len: number; idx: number[] }[]>([]);
+  /** Distance along the thread the scroll asks for, and the distance actually drawn (gliding toward it). */
+  const target = useRef(0);
+  const shown = useRef(0);
+  const raf = useRef(0);
   const tips = useRef<(SVGCircleElement | null)[]>([]);
   const startDot = useRef<SVGCircleElement>(null);
   /** Elements marked data-reveal-at="<leg progress 0–1>": shown once the thread has drawn that far through their scene. */
@@ -187,6 +199,47 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       }
     });
 
+    // Where the line should be drawn to, as one distance along the whole thread.
+    let g = 0;
+    for (const st of stages.current) {
+      const p = Math.max(...st.idx.map((i) => ps[i]));
+      if (p <= 0) break;
+      g = st.start + p * st.len;
+      if (p < 1) break;
+    }
+    target.current = g;
+    if (reduce) {
+      shown.current = g;
+      render();
+    } else if (!raf.current) {
+      let last = performance.now();
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const gap = target.current - shown.current;
+        if (Math.abs(gap) < 0.5) {
+          shown.current = target.current;
+          raf.current = 0;
+        } else {
+          const eased = Math.abs(gap) * (1 - Math.exp(-GLIDE_EASE * dt));
+          const capped = Math.max(GLIDE_SPEED, Math.abs(gap) * GLIDE_CATCH_UP) * dt;
+          shown.current += Math.sign(gap) * Math.min(eased, capped);
+          raf.current = requestAnimationFrame(tick);
+        }
+        render();
+      };
+      raf.current = requestAnimationFrame(tick);
+    }
+  }, [legs, pieces, reduce, intro, untangle]);
+
+  // Paint the line up to the drawn distance, with tips and reveals following it.
+  const render = useCallback(() => {
+    const ps = pieces.map(() => 0);
+    for (const st of stages.current) {
+      const p = st.len ? Math.min(1, Math.max(0, (shown.current - st.start) / st.len)) : 1;
+      for (const i of st.idx) ps[i] = p > 0.999 ? 1 : p;
+    }
+
     const active: { i: number; p: number }[] = [];
     ps.forEach((p, i) => {
       for (const el of [back.current[i], front.current[i]]) {
@@ -218,10 +271,23 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       t.setAttribute("cy", String(pt.y + legs[pieces[a.i].leg].top));
       t.style.opacity = "1";
     });
-  }, [legs, pieces, reduce, intro, untangle]);
+  }, [legs, pieces]);
 
   useEffect(() => {
     lengths.current = back.current.map((p) => p?.getTotalLength() ?? 0);
+    let at = 0;
+    stages.current = [];
+    pieces.forEach((piece, i) => {
+      const prev = stages.current[stages.current.length - 1];
+      const head = prev && pieces[prev.idx[0]];
+      if (head && head.leg === piece.leg && head.from === piece.from && head.to === piece.to) {
+        prev.idx.push(i);
+        prev.len = Math.max(prev.len, lengths.current[i]);
+        return;
+      }
+      if (prev) at = prev.start + prev.len;
+      stages.current.push({ start: at, len: lengths.current[i], idx: [i] });
+    });
     samples.current = back.current.map((path, i) => {
       const len = lengths.current[i];
       const top = legs[pieces[i]?.leg]?.top ?? 0;
@@ -241,6 +307,8 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
