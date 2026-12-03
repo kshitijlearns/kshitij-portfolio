@@ -2,6 +2,8 @@
 /** The hummingbird the hero thread draws. Points are in units of the bird's height (x: 0..0.6909, y: 0..1). */
 export const BIRD = {
   width: 0.6909,
+  /** Tip of the beak. */
+  beak: [0.6776, 0.4812],
   /** The sweep the thread arrives along, from below-right up into the tail (y may exceed 1). */
   entry: [[0.4726, 1.0219], [0.41, 0.9249], [0.3599, 0.8365]],
   /** From the tail: feathers, tail tip, up the back, along the wing to the wingtip, down the chest to the belly. */

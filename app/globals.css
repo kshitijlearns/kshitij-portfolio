@@ -50,6 +50,7 @@
   --font-display: var(--font-archivo), "Arial Narrow", Arial, sans-serif;
   --font-sans: var(--font-archivo), Arial, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
+  --font-marker: var(--font-hand), "Comic Sans MS", cursive;
 }
 
 /* ------------------------------------------------------------------ */
@@ -152,6 +153,17 @@ html.intro-seen [data-loader] {
 .page-enter {
   animation: page-in 0.7s var(--ease-out) backwards;
 }
+/* Hero TV tags: slap on with a little overshoot. */
+.tv-tag {
+  animation: tag-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
 @keyframes page-in {
   from {
     opacity: 0;

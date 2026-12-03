@@ -17,8 +17,11 @@ export const site: SiteContent = {
     lines: ["A product designer", "working across", "digital experiences", "and intelligent", "systems."],
     support: "Lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod tempor.",
     scrollCue: "Scroll to follow the thread",
-    // The thread's bird hovers over the first occurrence of this text in the headline.
-    birdOver: "U",
+    // The bird's beak points at the first occurrence of this text in the headline (case-sensitive,
+    // as typed in `lines`): the first "e" is the E in DESIGNER.
+    birdOver: "e",
+    // Hand-drawn tags stuck on the TV stack.
+    tags: ["Intent", "Interaction", "System"],
     // Words in the headline set in the accent colour.
     highlight: ["product designer", "digital experiences"],
     // Per line: how far (vw) it slides as you scroll the first screen. + right, − left.

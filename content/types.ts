@@ -23,6 +23,8 @@ export type SiteContent = {
     scrollCue: string;
     /** Text in the headline the thread's bird hovers over (first match). */
     birdOver?: string;
+    /** Three short tags stuck on the TV stack (top, middle, bottom). */
+    tags?: string[];
     /** Phrases in the headline shown in the accent colour. */
     highlight?: string[];
     /** Per headline line, sideways slide (vw) over the first screen of scrolling. */

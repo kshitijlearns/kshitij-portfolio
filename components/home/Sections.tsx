@@ -12,18 +12,31 @@ import { Tangle } from "./Tangle";
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 
+/** Where each tag sits on the TV stack (top, middle, bottom), as a share of the stack's box. */
+const TV_TAGS: React.CSSProperties[] = [
+  { top: "1.5%", right: "-4%", rotate: "14deg" },
+  { top: "47%", left: "-9%", rotate: "-16deg" },
+  { top: "72.5%", right: "-6%", rotate: "11deg" },
+];
+
 export function Hero({ hero }: { hero: SiteContent["hero"] }) {
   const lenis = useLenis();
   return (
     <section data-scene="hero" data-weave aria-label="Introduction" className="scene theme-dark px-page relative flex h-[100svh] min-h-[560px] flex-col justify-end gap-[6vh] overflow-hidden pb-7 pt-[18vh] md:pt-[14vh]">
-      {/* A stack of old TVs, with Kshitij on the top screen. Decorative: the headline says who this is. */}
-      <img
-        src="/hero/tv-stack.webp"
-        alt=""
-        width={807}
-        height={1393}
-        className="pointer-events-none absolute bottom-[13vh] left-[7vw] hidden h-[57vh] w-auto max-w-[21vw] object-contain object-left-bottom [animation:page-in_1.2s_0.6s_backwards] md:block"
-      />
+      {/* A stack of old TVs showing Kshitij at work, with hand-lettered tags stuck on. Decorative: the headline says who this is. */}
+      <div className="pointer-events-none absolute bottom-[13vh] left-[7vw] hidden aspect-[807/1393] h-[min(57vh,36vw)] [animation:page-in_1.2s_0.6s_backwards] md:block">
+        <img src="/hero/tv-stack.webp" alt="" width={807} height={1393} className="size-full object-contain" />
+        {hero.tags?.slice(0, 3).map((tag, i) => (
+          <span
+            key={tag}
+            aria-hidden="true"
+            className="tv-tag absolute whitespace-nowrap rounded-[3px] border-2 border-accent bg-[#ece2d4] px-[0.8em] py-[0.3em] font-marker text-[clamp(10px,1.45vh,15px)] uppercase leading-none tracking-[0.04em] text-accent shadow-[2px_3px_0_rgba(0,0,0,0.45)]"
+            style={{ ...TV_TAGS[i], animationDelay: `${1.4 + i * 0.18}s` }}
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
       <Lines
         nowrap
         as="h1"

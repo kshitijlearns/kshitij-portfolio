@@ -175,7 +175,7 @@ const hero: LegBuilder = (w, h, a) => {
   const cue = has(a.cue) ? a.cue : { x: w * 0.95, y: h * 0.95, w: 6, h: 6 };
 
   // The bird is tilted forward (BIRD_TILT), then sized and placed by its tilted outline:
-  // above the headline, centred over the chosen letter (hero.birdOver).
+  // above the headline, with the beak over the chosen letter (hero.birdOver).
   const tilt = (BIRD_TILT * Math.PI) / 180;
   const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];
   const [cx, cy] = [BIRD.width / 2, 0.5];
@@ -189,7 +189,8 @@ const hero: LegBuilder = (w, h, a) => {
   const k = Math.max(120, Math.min(h * 0.44, head.y - top - h * 0.065, w * 0.42 * ((maxY - minY) / (maxX - minX)))) / (maxY - minY);
   const bw = k * (maxX - minX);
   const over = has(a.headlineChar) ? a.headlineChar.x + a.headlineChar.w / 2 : head.x + head.w * 0.3;
-  const ox = Math.max(w * 0.2, Math.min(over - bw / 2, w - bw - w * 0.1));
+  const [beakX] = turn([BIRD.beak])[0];
+  const ox = Math.max(w * 0.2, Math.min(over - (beakX - minX) * k, w - bw - w * 0.04));
   const oy = head.y - h * 0.065 - k * (maxY - minY);
   const place = (pts: number[][]) => spaced(pts.map(([x, y]) => P(ox + (x - minX) * k, oy + (y - minY) * k)), 4);
   const entry = place(raw.entry);

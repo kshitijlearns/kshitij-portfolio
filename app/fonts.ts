@@ -1,4 +1,4 @@
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Permanent_Marker } from "next/font/google";
 
 /**
  * FONT TOKENS — swap any of these for another Google font (or next/font/local).
@@ -20,4 +20,12 @@ export const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-export const fontVariables = `${display.variable} ${mono.variable}`;
+/** Hand-lettered face for the tags on the hero TVs. */
+export const marker = Permanent_Marker({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-hand",
+  display: "swap",
+});
+
+export const fontVariables = `${display.variable} ${mono.variable} ${marker.variable}`;
