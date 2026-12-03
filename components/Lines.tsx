@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onLoaderDone } from "./thread/loaded";
 
 type Props = {
@@ -25,19 +25,25 @@ type Props = {
   highlight?: string[];
   /** Per line: how far (vw) it slides sideways over the first screen of scrolling. + is right, − is left. */
   drift?: number[];
+  /** "page" (default): drift over the first screen of the page. "self": drift while the heading itself crosses the screen. */
+  driftOver?: "page" | "self";
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** One line of a heading; with `drift`, it slides sideways as the page scrolls. */
-function Row({ drift, className, style, children }: { drift: number; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+function Row({ drift, over = "page", className, style, children }: { drift: number; over?: "page" | "self"; className: string; style?: React.CSSProperties; children: React.ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
   const { scrollY } = useScroll();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const reduce = useReducedMotion();
   const [vh, setVh] = useState(900);
   useEffect(() => setVh(window.innerHeight), []);
-  const x = useTransform(scrollY, [0, vh], ["0vw", `${drift}vw`]);
+  const pageX = useTransform(scrollY, [0, vh], ["0vw", `${drift}vw`]);
+  // centred on the heading being mid-screen, so the lines line up there and never run past the page edge
+  const selfX = useTransform(scrollYProgress, [0, 1], [`${-drift / 2}vw`, `${drift / 2}vw`]);
   return (
-    <motion.span className={className} style={{ ...style, x: drift && !reduce ? x : undefined }}>
+    <motion.span ref={ref} className={className} style={{ ...style, x: drift && !reduce ? (over === "self" ? selfX : pageX) : undefined }}>
       {children}
     </motion.span>
   );
@@ -60,7 +66,7 @@ function accented(line: string, phrases?: string[]) {
 }
 
 /** A heading whose lines slide up out of a mask, one after another. */
-export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar, highlight, drift }: Props) {
+export function Lines({ lines, as = "h2", id, className = "", indents, accentLast, afterLoader, nowrap, anchor, anchorChar, highlight, drift, driftOver }: Props) {
   const Tag = motion[as];
   const [ready, setReady] = useState(!afterLoader);
   useEffect(() => {
@@ -79,7 +85,7 @@ export function Lines({ lines, as = "h2", id, className = "", indents, accentLas
       transition={{ staggerChildren: 0.09 }}
     >
       {lines.map((line, i) => (
-        <Row key={i} drift={drift?.[i] ?? 0} className={`block overflow-hidden pb-[0.06em] ${nowrap ? "whitespace-nowrap" : ""}`} style={{ paddingLeft: indents?.[i] ? `${indents[i]}em` : undefined }}>
+        <Row key={i} drift={drift?.[i] ?? 0} over={driftOver} className={`block overflow-hidden pb-[0.06em] ${nowrap ? "whitespace-nowrap" : ""}`} style={{ paddingLeft: indents?.[i] ? `${indents[i]}em` : undefined }}>
           <motion.span
             className={`block ${accentLast && i === lines.length - 1 ? "text-accent" : ""}`}
             variants={{ hidden: { y: "105%" }, show: { y: "0%" } }}

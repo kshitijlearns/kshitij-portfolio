@@ -50,6 +50,8 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
   const lengths = useRef<number[]>([]);
   const tips = useRef<(SVGCircleElement | null)[]>([]);
   const startDot = useRef<SVGCircleElement>(null);
+  /** Elements marked data-reveal-at="<leg progress 0–1>": shown once the thread has drawn that far through their scene. */
+  const reveals = useRef<{ el: HTMLElement; leg: number; at: number }[]>([]);
 
   // Measure every scene and build its leg.
   useLayoutEffect(() => {
@@ -59,6 +61,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       const r = root.getBoundingClientRect();
       const nextLegs: Leg[] = [];
       const nextPieces: Piece[] = [];
+      const nextReveals: typeof reveals.current = [];
       root.querySelectorAll<HTMLElement>("[data-scene]").forEach((el) => {
         const b = el.getBoundingClientRect();
         const anchors: Anchors = {};
@@ -99,10 +102,14 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           weave: el.hasAttribute("data-weave"),
         };
         const i = nextLegs.push(leg) - 1;
+        el.querySelectorAll<HTMLElement>("[data-reveal-at]").forEach((n) => {
+          nextReveals.push({ el: n, leg: i, at: Number(n.dataset.revealAt) });
+        });
         for (const s of LEGS[leg.name](leg.w, leg.h, anchors, leg.variant, 0)) {
           nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1, width: s.width });
         }
       });
+      reveals.current = nextReveals;
       setSize({ w: r.width, h: r.height });
       setLegs(nextLegs);
       setPieces(nextPieces);
@@ -143,6 +150,12 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       }
       if (p > 0 && p < 1) active.push({ i, p });
     });
+
+    for (const { el, leg, at } of reveals.current) {
+      const l = legs[leg];
+      const shown = l && pen >= l.top + l.h * at ? "true" : "false";
+      if (el.dataset.shown !== shown) el.dataset.shown = shown;
+    }
 
     tips.current.forEach((t, k) => {
       if (!t) return;

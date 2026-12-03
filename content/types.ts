@@ -44,6 +44,8 @@ export type SiteContent = {
     lines: string[];
     /** Exactly two disciplines: one on each side of the orbit. */
     disciplines: [Discipline, Discipline];
+    /** Per heading line, sideways slide (vw) while the heading crosses the screen. + is right, − is left. */
+    drift?: number[];
   };
 
   about: {

@@ -96,6 +96,23 @@ body {
   background: var(--bg);
 }
 
+/* Shown by HomeThread when the thread reaches them (data-reveal-at). */
+.reveal,
+.reveal-pop {
+  opacity: 0;
+  transition:
+    opacity 0.5s var(--ease-out),
+    scale 0.6s var(--ease-out);
+}
+.reveal-pop {
+  scale: 0.2;
+}
+.reveal[data-shown="true"],
+.reveal-pop[data-shown="true"] {
+  opacity: 1;
+  scale: 1;
+}
+
 html.intro-seen [data-loader] {
   display: none;
 }

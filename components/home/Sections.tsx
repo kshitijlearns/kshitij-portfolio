@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import type { Project, SiteContent } from "@/content/types";
 import { FadeIn, Lines } from "../Lines";
 import { scrollToTarget, useLenis } from "../SmoothScroll";
@@ -103,6 +102,9 @@ export function Practice({ practice }: { practice: SiteContent["practice"] }) {
 
 const ARC_START = 54;
 const ARC_END = 152;
+/** Share of the capabilities leg drawn when the thread splits (top node) and rejoins (bottom node) — see shapes.ts. */
+const SPLIT_AT = 0.35;
+const JOIN_AT = 0.85;
 
 export function Capabilities({ capabilities }: { capabilities: SiteContent["capabilities"] }) {
   const [left, right] = capabilities.disciplines;
@@ -113,7 +115,7 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
       const rad = (deg * Math.PI) / 180;
       const x = 50 + side * 50 * Math.sin(rad);
       const y = 50 - 50 * Math.cos(rad);
-      return { item, x, y, i };
+      return { item, x, y, i, deg };
     });
 
   return (
@@ -123,7 +125,8 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
         id="capabilities-heading"
         lines={capabilities.lines}
         accentLast
-        indents={[0, 0.4, 0]}
+        drift={capabilities.drift}
+        driftOver="self"
         className="display relative z-10 text-[9vw] uppercase leading-[1.02] tracking-[-0.065em] md:text-[6.5vw]"
       />
       <div data-anchor="turn" className="h-24 md:h-40" />
@@ -131,34 +134,37 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
       {/* Orbit (desktop) */}
       <div data-anchor="orbit" className="relative z-10 mx-auto hidden aspect-square w-[min(46vw,700px)] md:block">
         {/* Nodes where the thread splits (top) and rejoins (bottom) */}
-        {["top-0", "top-full"].map((pos) => (
-          <span key={pos} aria-hidden="true" className={`absolute left-1/2 ${pos} flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-accent bg-bg`}>
+        {(
+          [
+            ["top-0", SPLIT_AT],
+            ["top-full", JOIN_AT],
+          ] as const
+        ).map(([pos, at]) => (
+          <span key={pos} aria-hidden="true" data-reveal-at={at} className={`reveal-pop absolute left-1/2 ${pos} flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-accent bg-bg`}>
             <span className="size-1.5 rounded-full bg-accent" />
           </span>
         ))}
         {[left, right].map((d, k) => (
-          <h3 key={d.title} className={`kicker absolute top-[2%] text-accent ${k === 0 ? "right-[calc(100%+3rem)] text-right" : "left-[calc(100%+3rem)]"}`}>
+          <h3 key={d.title} data-reveal-at={SPLIT_AT} className={`reveal kicker absolute top-[2%] text-accent ${k === 0 ? "right-[calc(100%+3rem)] text-right" : "left-[calc(100%+3rem)]"}`}>
             {d.title}
           </h3>
         ))}
-        {[...placed(left.items, -1), ...placed(right.items, 1)].map(({ item, x, y, i }, n) => {
+        {[...placed(left.items, -1), ...placed(right.items, 1)].map(({ item, x, y, deg }, n) => {
           const isLeft = x < 50;
           return (
-            <motion.div
+            <div
               key={n}
-              className="absolute"
+              // appears as its strand of the thread passes it (strands run SPLIT_AT → JOIN_AT over 180°)
+              data-reveal-at={SPLIT_AT + ((JOIN_AT - SPLIT_AT) * deg) / 180}
+              className="reveal absolute"
               style={{ left: `${x}%`, top: `${y}%` }}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, margin: "0px 0px -20% 0px" }}
-              transition={{ duration: 0.8, delay: 0.15 * i }}
             >
               <span className="absolute size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent bg-bg" />
               <div className={`absolute top-0 w-[15rem] -translate-y-1/2 ${isLeft ? "right-6 text-right" : "left-6"}`}>
                 <p className="font-mono text-[1.15rem] leading-tight">{item.title}</p>
                 <p className="mt-1.5 text-[0.85rem] leading-snug text-muted">{item.description}</p>
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>

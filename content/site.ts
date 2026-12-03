@@ -35,7 +35,8 @@ export const site: SiteContent = {
   },
 
   capabilities: {
-    lines: ["Lorem ipsum dolor.", "Consectetur elit", "sed do."],
+    lines: ["I design the experience.", "And the intelligence", "behind it."],
+    drift: [-4, 4, -4],
     disciplines: [
       {
         title: "Lorem ipsum",
