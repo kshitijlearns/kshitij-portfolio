@@ -15,7 +15,7 @@ export const site: SiteContent = {
   hero: {
     // One entry per line of the headline. Keep lines short: the headline never wraps on its own.
     lines: ["A product designer", "working across", "digital experiences", "and intelligent", "systems."],
-    support: "Lorem ipsum dolor sit amet consectetur, adipiscing elit sed do eiusmod tempor.",
+    support: "I connect human intent, product behavior and the systems underneath.",
     scrollCue: "Scroll to follow the thread",
     // The bird's beak points at the first occurrence of this text in the headline (case-sensitive,
     // as typed in `lines`): the first "e" is the E in DESIGNER.
