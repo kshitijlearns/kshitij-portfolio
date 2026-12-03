@@ -30,7 +30,7 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
           <span
             key={tag}
             aria-hidden="true"
-            className="tv-tag absolute whitespace-nowrap rounded-[3px] border-2 border-accent bg-[#ece2d4] px-[0.8em] py-[0.3em] font-marker text-[clamp(10px,1.45vh,15px)] uppercase leading-none tracking-[0.04em] text-accent shadow-[2px_3px_0_rgba(0,0,0,0.45)]"
+            className="tv-tag absolute whitespace-nowrap rounded-[3px] border-2 border-accent bg-[#ece2d4] px-[0.8em] py-[0.3em] font-marker text-[clamp(11px,1.8vh,19px)] uppercase leading-none tracking-[0.04em] text-accent shadow-[2px_3px_0_rgba(0,0,0,0.45)]"
             style={{ ...TV_TAGS[i], animationDelay: `${1.4 + i * 0.18}s` }}
           >
             {tag}
