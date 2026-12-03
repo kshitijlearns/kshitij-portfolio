@@ -55,42 +55,13 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
           href="#projects"
           onClick={(e) => {
             e.preventDefault();
-            scrollToTarget(lenis, "#practice");
+            scrollToTarget(lenis, "#capabilities");
           }}
           className="kicker hidden shrink-0 items-center gap-3 sm:flex"
         >
           {hero.scrollCue}
           <span data-anchor="cue" className="size-1.5 animate-pulse rounded-full bg-accent" />
         </a>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Practice                                                            */
-/* ------------------------------------------------------------------ */
-
-export function Practice({ practice }: { practice: SiteContent["practice"] }) {
-  const [a, b, c] = practice.labels;
-  return (
-    <section id="practice" data-scene="practice" aria-label="Approach" className="scene theme-light px-page relative flex min-h-[100svh] items-center overflow-hidden py-28">
-      <div className="relative z-10 w-full md:w-[56%]">
-        <Lines nowrap lines={practice.lines} indents={[0, 0.45, 0, 0.45]} className="display text-[13vw] uppercase leading-[0.82] tracking-[-0.085em] md:text-[7.2vw]" />
-        <FadeIn delay={0.3} className="mt-10 md:ml-[38%]">
-          <p className="max-w-[22rem] text-[0.95rem] leading-relaxed text-muted">{practice.description}</p>
-        </FadeIn>
-      </div>
-      <div data-anchor="drawing" className="absolute right-[6%] top-[12%] hidden h-[76%] w-[30%] md:block">
-        {[
-          { t: a, cls: "left-[-4%] top-[16%]" },
-          { t: b, cls: "right-[-8%] top-[42%]" },
-          { t: c, cls: "left-[18%] bottom-[2%]" },
-        ].map((l) => (
-          <FadeIn key={l.t} delay={0.5} className={`kicker absolute z-10 bg-bg px-1.5 py-0.5 ${l.cls}`}>
-            {l.t}
-          </FadeIn>
-        ))}
       </div>
     </section>
   );

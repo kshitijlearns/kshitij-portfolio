@@ -18,7 +18,7 @@ Every push to `main` deploys to Vercel automatically.
 
 ```
 content/
-  site.ts                 ← all home-page copy (hero, practice, capabilities, about, contact)
+  site.ts                 ← all home-page copy (hero, capabilities, about, contact)
   types.ts                ← shape of every content object
   projects/
     index.ts              ← order of projects (home page + "next project" chain)

@@ -28,12 +28,6 @@ export const site: SiteContent = {
     drift: [6, 0, -6, 0, 0],
   },
 
-  practice: {
-    lines: ["Lorem ipsum", "dolor sit", "amet elit", "sed do."],
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt.",
-    labels: ["Lorem", "Ipsum dolor", "Amet"],
-  },
-
   capabilities: {
     lines: ["From the interface", "to the architecture", "behind it."],
     drift: [-4, 4, -4],

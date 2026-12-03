@@ -31,14 +31,6 @@ export type SiteContent = {
     drift?: number[];
   };
 
-  /** Light intro under the hero, with the thread-drawn diagram. */
-  practice: {
-    lines: string[];
-    description: string;
-    /** Three labels placed along the thread drawing. */
-    labels: [string, string, string];
-  };
-
   capabilities: {
     /** The last line is highlighted in the accent colour. */
     lines: string[];

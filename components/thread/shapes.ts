@@ -255,37 +255,6 @@ const hero: LegBuilder = (w, h, a) => {
   ];
 };
 
-const practice: LegBuilder = (w, h, a) => {
-  const box = a.drawing && a.drawing.w ? a.drawing : { x: w * 0.55, y: h * 0.2, w: w * 0.4, h: h * 0.6 };
-  const cx = box.x + box.w / 2;
-  const top = box.y;
-  const r = box.w / 2;
-  const at = (fx: number, fy: number) => P(cx + r * fx, top + box.h * fy);
-  return [{ d: smooth(
-    [
-      P(w * EDGE, 0),
-      P(w * EDGE, top * 0.55),
-      at(0.15, 0.03),
-      at(-0.75, 0.18),
-      at(-0.95, 0.4),
-      at(-0.45, 0.62),
-      at(-0.2, 0.8),
-      at(-0.25, 1),
-      at(0.1, 1.03),
-      at(0.3, 0.98),
-      at(0.2, 0.8),
-      at(0.45, 0.62),
-      at(0.95, 0.4),
-      at(0.8, 0.16),
-      at(0.25, 0.02),
-      at(-0.15, 0.1),
-      P(w * 0.96, h * 0.9),
-      P(w * EDGE, h),
-    ],
-    0.55,
-  ) }];
-};
-
 /**
  * Down the edge and across under the heading to the top of the orbit, where the
  * thread SPLITS: one strand runs down each side of the circle at the same time.
@@ -395,5 +364,5 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   return [{ d: smooth(pts, 0.75) }];
 };
 
-export const LEGS = { hero, practice, capabilities, world, fingerprint, knot } satisfies Record<string, LegBuilder>;
+export const LEGS = { hero, capabilities, world, fingerprint, knot } satisfies Record<string, LegBuilder>;
 export type LegName = keyof typeof LEGS;
