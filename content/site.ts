@@ -35,11 +35,11 @@ export const site: SiteContent = {
       {
         title: "Product design",
         items: [
-          { title: "Lorem Ipsum", description: "Dolor sit amet consectetur." },
-          { title: "Adipiscing Elit", description: "Sed do eiusmod tempor incididunt ut labore." },
-          { title: "Magna Aliqua", description: "Ut enim ad minim veniam." },
-          { title: "Quis Nostrud", description: "Exercitation ullamco laboris nisi ut aliquip." },
-          { title: "Duis Aute", description: "Irure dolor in reprehenderit." },
+          { title: "Product Strategy", description: "Find the right problem to solve." },
+          { title: "UX Research", description: "Understand people before shaping solutions." },
+          { title: "Interaction Design", description: "Make every action feel clear and natural." },
+          { title: "Design Systems", description: "Build consistency that grows with the product." },
+          { title: "Prototyping", description: "Make ideas tangible. Test what matters." },
         ],
       },
       {
