@@ -248,7 +248,7 @@ export function Contact({ contact }: { contact: SiteContent["contact"] }) {
     <section id="contact" data-scene="knot" aria-labelledby="contact-heading" className="scene theme-dark px-page relative flex min-h-[100svh] flex-col justify-between overflow-hidden pb-8 pt-32">
       <Tangle hint={contact.untangleHint} />
       <div className="pointer-events-none relative z-10">
-        <Lines nowrap id="contact-heading" lines={contact.lines} indents={[0, 0.3, 0, 0.2]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.06em] md:text-[7.3vw]" />
+        <Lines nowrap id="contact-heading" lines={contact.lines} indents={[0, 0.3, 0]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.06em] md:text-[7.3vw]" />
         <FadeIn delay={0.3} className="pointer-events-auto mt-12 inline-block">
           <a href={`mailto:${contact.email}`} className="display link-underline flex items-center gap-4 pb-2 text-3xl uppercase tracking-[-0.04em] md:text-4xl">
             {contact.cta}

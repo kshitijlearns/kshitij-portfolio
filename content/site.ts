@@ -66,7 +66,7 @@ export const site: SiteContent = {
   },
 
   contact: {
-    lines: ["Lorem ipsum", "dolor sit", "amet", "consectetur?"],
+    lines: ["Got something", "you can’t", "figure out?"],
     cta: "Let's talk.",
     email: "hello@example.com",
     untangleHint: "Pull to untangle",
