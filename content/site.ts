@@ -45,11 +45,14 @@ export const site: SiteContent = {
       {
         title: "Intelligence engineering",
         items: [
-          { title: "Velit Esse", description: "Cillum dolore eu fugiat nulla." },
-          { title: "Excepteur Sint", description: "Occaecat cupidatat non proident sunt in." },
-          { title: "Culpa Officia", description: "Deserunt mollit anim id est." },
-          { title: "Laborum Sed", description: "Ut perspiciatis unde omnis iste natus." },
-          { title: "Error Sit", description: "Voluptatem accusantium doloremque laudantium." },
+          { title: "System Logic", description: "Build the intelligence behind the product." },
+          { title: "Agentic Systems", description: "Multi agent orchestration with clear roles and handoffs." },
+          { title: "MCP", description: "Connect models to the tools they need." },
+          { title: "RAG", description: "Ground responses in relevant knowledge." },
+          {
+            title: "XR Development",
+            description: "Implementing interaction logic and integrating immersive technologies to build functional VR applications.",
+          },
         ],
       },
     ],
