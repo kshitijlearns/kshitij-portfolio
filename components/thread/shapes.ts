@@ -349,11 +349,13 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   const size = narrow ? Math.min(w * 0.9, h * 0.5) : Math.min(h * 0.6, w * 0.4);
   const right = narrow ? (w + THINKER.width * size) / 2 : w * 0.92;
   const left = right - THINKER.width * size;
-  const top = h * 0.88 - size;
+  // baseline at 83% of the section, leaving room below for the "pull to untangle" hint
+  const top = h * 0.83 - size;
   const tangle = THINKER.line.map(([x, y]) => P(left + x * size, top + y * size));
 
   // The idea drawing shares the tangle's baseline and right edge (centred on phones).
-  const ideaSize = Math.min(size * 0.78, (narrow ? w * 0.94 : w * 0.6) / IDEA.width);
+  // 86% of the tangle's height on wider screens (measured clear of all text at 1280–1920 wide); phones are width-limited.
+  const ideaSize = Math.min(size * (narrow ? 0.78 : 0.86), (narrow ? w * 0.94 : w * 0.6) / IDEA.width);
   const ideaRight = narrow ? (w + IDEA.width * ideaSize) / 2 : right;
   const ideaLeft = ideaRight - IDEA.width * ideaSize;
   const ideaTop = top + size - ideaSize;
