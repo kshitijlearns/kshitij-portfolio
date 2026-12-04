@@ -11,6 +11,7 @@
  */
 
 import { BIRD } from "./bird";
+import { THINKER } from "./thinker";
 
 export type Pt = { x: number; y: number };
 export type Box = Pt & { w: number; h: number };
@@ -336,32 +337,36 @@ const fingerprint: LegBuilder = (w, h, a) => {
   return [{ d: polyline(pts) }];
 };
 
-/** The end of the thread: a knot. `untangle` (0–1) pulls it into a straight line. */
-const LOOPS = 26;
+/**
+ * The end of the thread: it drops down the right margin into the tail of a single-line
+ * drawing (someone holding their head under a tangle of thoughts, see thinker.ts) and draws
+ * the whole figure. `untangle` (0–1) pulls the drawing out into a straight line.
+ */
 const knot: LegBuilder = (w, h, _a, _v, untangle) => {
-  const rand = rng(42);
-  const xIn = w * EDGE;
-  const cx = w * (w < 768 ? 0.55 : 0.74);
-  const cy = h * 0.46;
-  const rx = w * (w < 768 ? 0.3 : 0.18);
-  const pts: Pt[] = [P(xIn, 0), P(xIn, h * 0.12)];
-  for (let i = 0; i < LOOPS; i++) {
-    const ang = rand() * Math.PI * 2;
-    const r = 0.35 + rand() * 0.65;
-    pts.push(P(cx + Math.cos(ang) * rx * r, cy + Math.sin(ang) * h * 0.3 * r));
-  }
-  pts.push(P(w * 0.95, h * 0.84), P(w + 30, h * 0.88));
+  const narrow = w < 768;
+  // Size and place the drawing: right side on wide screens, low and centred on phones.
+  const size = narrow ? Math.min(w * 0.9, h * 0.5) : Math.min(h * 0.6, w * 0.4);
+  const right = narrow ? (w + THINKER.width * size) / 2 : w * 0.95;
+  const left = right - THINKER.width * size;
+  const top = h * 0.88 - size;
+  const pts = THINKER.line.map(([x, y]) => P(left + x * size, top + y * size));
+  const start = pts[0];
+
   if (untangle > 0) {
+    // Pull it straight: every point slides toward its place on a line running left from the tail.
     const n = pts.length;
-    const x0 = w * 0.3;
-    for (let i = 2; i < n; i++) {
-      const lx = x0 + ((w + 30 - x0) * (i - 2)) / (n - 3);
-      const ly = h * 0.62 + Math.sin(i * 0.9) * 5;
-      pts[i] = P(pts[i].x + (lx - pts[i].x) * untangle, pts[i].y + (ly - pts[i].y) * untangle);
+    const x1 = narrow ? w * 0.05 : w * 0.3;
+    const ly = top + size * 0.72;
+    for (let k = 0; k < n; k++) {
+      const lx = start.x - ((start.x - x1) * k) / (n - 1);
+      const lineY = ly + Math.sin(k * 0.08) * 4;
+      pts[k] = P(pts[k].x + (lx - pts[k].x) * untangle, pts[k].y + (lineY - pts[k].y) * untangle);
     }
-    pts[1] = P(xIn, h * 0.12 + (h * 0.4 - h * 0.12) * untangle);
   }
-  return [{ d: smooth(pts, 0.75) }];
+
+  const xIn = w * EDGE;
+  const entry = smooth([P(xIn, 0), P(xIn, top * 0.6), P(Math.min(w - 8, start.x + 40), start.y - size * 0.18), start], 0.6);
+  return [{ d: entry + " " + pts.slice(1).map((p) => `L${f(p.x)},${f(p.y)}`).join(" ") }];
 };
 
 export const LEGS = { hero, capabilities, world, fingerprint, knot } satisfies Record<string, LegBuilder>;
