@@ -72,7 +72,13 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
 /* ------------------------------------------------------------------ */
 
 const ARC_START = 54;
-const ARC_END = 152;
+const ARC_END = 146;
+/** Gap (px) between an item's dot and its text: wider near the top and bottom, where the arc runs flat beside the text. */
+const itemGap = (deg: number) => Math.round(24 + 72 * Math.abs(Math.cos((deg * Math.PI) / 180)));
+/** Orbit diameter. Item text may use the room between its dot and the screen edge (up to 23rem), never more. */
+const ORBIT = "min(44vw, 700px)";
+const itemMaxWidth = (deg: number, gap: number) =>
+  `min(23rem, calc((100vw - ${ORBIT}) / 2 + ${ORBIT} * ${((1 - Math.sin((deg * Math.PI) / 180)) / 2).toFixed(4)} - ${gap}px - 3rem))`;
 /** Share of the capabilities leg drawn when the thread splits (top node) and rejoins (bottom node) — see shapes.ts. */
 const SPLIT_AT = 0.35;
 const JOIN_AT = 0.85;
@@ -102,8 +108,8 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
       />
       <div data-anchor="turn" className="h-24 md:h-40" />
 
-      {/* Orbit (desktop) */}
-      <div data-anchor="orbit" className="relative z-10 mx-auto hidden aspect-square w-[min(46vw,700px)] md:block">
+      {/* Orbit (wide screens: below 1200px the items no longer fit around it) */}
+      <div data-anchor="orbit" className="relative z-10 mx-auto hidden aspect-square w-[min(44vw,700px)] min-[1200px]:block">
         {/* Nodes where the thread splits (top) and rejoins (bottom) */}
         {(
           [
@@ -121,6 +127,7 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
           </h3>
         ))}
         {[...placed(left.items, -1), ...placed(right.items, 1)].map(({ item, x, y, deg }, n) => {
+          const gap = itemGap(deg);
           const isLeft = x < 50;
           return (
             <div
@@ -131,17 +138,20 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
               style={{ left: `${x}%`, top: `${y}%` }}
             >
               <span className="absolute size-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent bg-bg" />
-              <div className={`absolute top-0 w-[15rem] -translate-y-1/2 ${isLeft ? "right-6 text-right" : "left-6"}`}>
+              <div
+                className={`absolute top-0 w-max -translate-y-1/2 ${isLeft ? "text-right" : ""}`}
+                style={{ ...(isLeft ? { right: gap } : { left: gap }), maxWidth: itemMaxWidth(deg, gap) }}
+              >
                 <p className="font-mono text-[1.15rem] leading-tight">{item.title}</p>
-                <p className="mt-1.5 text-[0.85rem] leading-snug text-muted">{item.description}</p>
+                <p className="mt-1.5 text-[0.85rem] leading-snug text-muted [text-wrap:balance]">{item.description}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Stacked lists (mobile) */}
-      <div className="relative z-10 grid gap-12 md:hidden">
+      {/* Stacked lists (narrower screens) */}
+      <div className="relative z-10 grid gap-12 md:grid-cols-2 min-[1200px]:hidden">
         {[left, right].map((d) => (
           <div key={d.title}>
             <h3 className="kicker mb-4 text-[1.05rem] text-fg">{d.title}</h3>
