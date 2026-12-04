@@ -71,8 +71,10 @@ export function Hero({ hero }: { hero: SiteContent["hero"] }) {
 /* Capabilities — heading + the thread orbit                           */
 /* ------------------------------------------------------------------ */
 
+/** First and last item positions, in degrees from the top of the circle. Items between them are spaced evenly in height. */
 const ARC_START = 54;
-const ARC_END = 146;
+const ARC_END = 152;
+const heightAt = (deg: number) => 50 - 50 * Math.cos((deg * Math.PI) / 180);
 /** Gap (px) between an item's dot and its text: wider near the top and bottom, where the arc runs flat beside the text. */
 const itemGap = (deg: number) => Math.round(24 + 72 * Math.abs(Math.cos((deg * Math.PI) / 180)));
 /** Orbit diameter. Item text may use the room between its dot and the screen edge (up to 23rem), never more. */
@@ -88,7 +90,10 @@ export function Capabilities({ capabilities }: { capabilities: SiteContent["capa
 
   const placed = (items: typeof left.items, side: -1 | 1) =>
     items.map((item, i) => {
-      const deg = ARC_START + ((ARC_END - ARC_START) * i) / (items.length - 1);
+      // equal vertical steps (not equal angles, which bunch up where the circle curves in)
+      const top = heightAt(ARC_START);
+      const height = top + ((heightAt(ARC_END) - top) * i) / (items.length - 1);
+      const deg = (Math.acos(1 - height / 50) * 180) / Math.PI;
       const rad = (deg * Math.PI) / 180;
       const x = 50 + side * 50 * Math.sin(rad);
       const y = 50 - 50 * Math.cos(rad);
