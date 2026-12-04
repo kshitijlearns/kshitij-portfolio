@@ -11,7 +11,7 @@
  */
 
 import { BIRD } from "./bird";
-import { THINKER } from "./thinker";
+import { IDEA, THINKER } from "./thinker";
 
 export type Pt = { x: number; y: number };
 export type Box = Pt & { w: number; h: number };
@@ -339,30 +339,35 @@ const fingerprint: LegBuilder = (w, h, a) => {
 
 /**
  * The end of the thread: it drops down the right margin into the tail of a single-line
- * drawing (someone holding their head under a tangle of thoughts, see thinker.ts) and draws
- * the whole figure. `untangle` (0–1) pulls the drawing out into a straight line.
+ * drawing (someone holding their head under a tangle of thoughts) and draws the whole
+ * figure. `untangle` (0–1) morphs it, point by point, into a second drawing of someone
+ * with a lit bulb above (see thinker.ts).
  */
 const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   const narrow = w < 768;
-  // Size and place the drawing: right side on wide screens, low and centred on phones.
+  // Size and place the drawings: right side on wide screens, low and centred on phones.
   const size = narrow ? Math.min(w * 0.9, h * 0.5) : Math.min(h * 0.6, w * 0.4);
   const right = narrow ? (w + THINKER.width * size) / 2 : w * 0.92;
   const left = right - THINKER.width * size;
   const top = h * 0.88 - size;
-  const pts = THINKER.line.map(([x, y]) => P(left + x * size, top + y * size));
-  const start = pts[0];
+  const tangle = THINKER.line.map(([x, y]) => P(left + x * size, top + y * size));
 
-  if (untangle > 0) {
-    // Pull it straight: every point slides toward its place on a line running left from the tail.
-    const n = pts.length;
-    const x1 = narrow ? w * 0.05 : w * 0.3;
-    const ly = top + size * 0.72;
-    for (let k = 0; k < n; k++) {
-      const lx = start.x - ((start.x - x1) * k) / (n - 1);
-      const lineY = ly + Math.sin(k * 0.08) * 4;
-      pts[k] = P(pts[k].x + (lx - pts[k].x) * untangle, pts[k].y + (lineY - pts[k].y) * untangle);
-    }
-  }
+  // The idea drawing shares the tangle's baseline and right edge (centred on phones).
+  const ideaSize = Math.min(size * 0.78, (narrow ? w * 0.94 : w * 0.6) / IDEA.width);
+  const ideaRight = narrow ? (w + IDEA.width * ideaSize) / 2 : right;
+  const ideaLeft = ideaRight - IDEA.width * ideaSize;
+  const ideaTop = top + size - ideaSize;
+  const t = Math.min(1, Math.max(0, untangle));
+  const pts =
+    t > 0
+      ? tangle.map((p, k) => {
+          const [x, y] = IDEA.line[k];
+          return P(p.x + (ideaLeft + x * ideaSize - p.x) * t, p.y + (ideaTop + y * ideaSize - p.y) * t);
+        })
+      : tangle;
+  // Once fully morphed, the bulb's rays become separate strokes again.
+  const lifts = t > 0.98 ? new Set<number>(IDEA.breaks) : null;
+  const start = pts[0];
 
   const xIn = w * EDGE;
   // Come down a channel just right of the drawing, then hook left into its tail, so the
@@ -372,7 +377,11 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
     [P(xIn, 0), P(lane, Math.min(top * 0.5, 90)), P(lane, top + size * 0.35), P(lane, start.y - size * 0.12), start],
     0.5,
   );
-  return [{ d: entry + " " + pts.slice(1).map((p) => `L${f(p.x)},${f(p.y)}`).join(" ") }];
+  const body = pts
+    .slice(1)
+    .map((p, k) => `${lifts?.has(k + 1) ? "M" : "L"}${f(p.x)},${f(p.y)}`)
+    .join(" ");
+  return [{ d: entry + " " + body }];
 };
 
 export const LEGS = { hero, capabilities, world, fingerprint, knot } satisfies Record<string, LegBuilder>;

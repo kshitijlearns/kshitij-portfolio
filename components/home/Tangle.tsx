@@ -5,9 +5,10 @@ import { useRef } from "react";
 import { useUntangle } from "../thread/HomeThread";
 
 /**
- * Drag area over the knot at the end of the thread. Dragging sideways pulls
- * the knot straight; letting go springs it back. The knot itself is the last
- * leg of the single page thread (see HomeThread / shapes.ts).
+ * Drag area over the drawing at the end of the thread. Dragging sideways morphs the
+ * tangled figure into the one with the lit bulb (and back again from there); letting
+ * go settles on whichever drawing it's closer to. The drawing itself is the last leg
+ * of the single page thread (see HomeThread / shapes.ts).
  */
 export function Tangle({ hint }: { hint: string }) {
   const untangle = useUntangle();
@@ -23,12 +24,14 @@ export function Tangle({ hint }: { hint: string }) {
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current || !untangle) return;
     const dx = Math.abs(e.clientX - drag.current.x);
-    untangle.set(Math.min(1, drag.current.t0 + dx / (drag.current.w * 0.8)));
+    const toward = drag.current.t0 < 0.5 ? 1 : -1; // from the tangle toward the idea, or back
+    untangle.set(Math.min(1, Math.max(0, drag.current.t0 + (toward * dx) / (drag.current.w * 0.8))));
   };
   const onUp = () => {
     if (!drag.current || !untangle) return;
     drag.current = null;
-    animate(untangle, 0, reduce ? { duration: 0 } : { type: "spring", stiffness: 60, damping: 9 });
+    const settle = untangle.get() >= 0.5 ? 1 : 0;
+    animate(untangle, settle, reduce ? { duration: 0 } : { type: "spring", stiffness: 70, damping: 14 });
   };
 
   return (

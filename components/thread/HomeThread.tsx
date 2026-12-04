@@ -124,7 +124,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
         el.querySelectorAll<HTMLElement>("[data-reveal-at]").forEach((n) => {
           nextReveals.push({ el: n, leg: i, at: Number(n.dataset.revealAt) });
         });
-        for (const s of LEGS[leg.name](leg.w, leg.h, anchors, leg.variant, 0)) {
+        for (const s of LEGS[leg.name](leg.w, leg.h, anchors, leg.variant, leg.name === "knot" ? untangle.get() : 0)) {
           nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1, width: s.width });
         }
       });
@@ -144,6 +144,25 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     return () => ro.disconnect();
   }, []);
 
+  /** Lowest point reached so far / highest point still to come along a piece, sampled ~400 times. */
+  const sampleOf = useCallback(
+    (path: SVGPathElement | null, i: number) => {
+      const len = lengths.current[i];
+      const top = legs[pieces[i]?.leg]?.top ?? 0;
+      const step = Math.max(6, len / 400); // ~400 samples a piece keeps this cheap; bounds are exact to a few px
+      const maxY = new Float32Array(Math.floor(len / step) + 1);
+      const ys = new Float32Array(maxY.length);
+      for (let k = 0; k < ys.length; k++) ys[k] = path ? path.getPointAtLength(k * step).y + top : 0;
+      const minAfter = new Float32Array(ys.length);
+      let m = -Infinity;
+      for (let k = 0; k < ys.length; k++) maxY[k] = m = Math.max(m, ys[k]);
+      m = Infinity;
+      for (let k = ys.length - 1; k >= 0; k--) minAfter[k] = m = Math.min(m, ys[k]);
+      return { step, maxY, minAfter };
+    },
+    [legs, pieces],
+  );
+
   // Draw: each leg fills while the pen point travels through its section.
   const update = useCallback(() => {
     const root = ref.current;
@@ -157,7 +176,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     // position, so the line always grows from its start without gaps.
     const introP = reduce ? 1 : intro.get();
     const pen = reduce ? Infinity : (scrolled + vh * (TIP_AT + (1 - TIP_AT) * endBoost)) * introP;
-    const knotOpen = untangle.get() > 0.001;
+    const morphing = untangle.get() > 0.001 && untangle.get() < 0.999;
     if (startDot.current) startDot.current.style.opacity = introP > 0.001 ? "1" : "0";
 
     // Keep the pen tip on screen: the line may not reach below TIP_MAX or trail above TIP_MIN.
@@ -168,7 +187,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       const leg = legs[piece.leg];
       const legP = Math.min(1, Math.max(0, (pen - leg.top) / leg.h));
       let p = Math.min(1, Math.max(0, (legP - piece.from) / (piece.to - piece.from)));
-      if (leg.name === "knot" && knotOpen) return 1;
+      if (leg.name === "knot" && morphing) return 1;
       const smp = samples.current[i];
       const len = lengths.current[i];
       if (reduce || !smp || !len) return p;
@@ -288,20 +307,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
       if (prev) at = prev.start + prev.len;
       stages.current.push({ start: at, len: lengths.current[i], idx: [i] });
     });
-    samples.current = back.current.map((path, i) => {
-      const len = lengths.current[i];
-      const top = legs[pieces[i]?.leg]?.top ?? 0;
-      const step = Math.max(6, len / 400); // ~400 samples a piece keeps this cheap; bounds are exact to a few px
-      const maxY = new Float32Array(Math.floor(len / step) + 1);
-      const ys = new Float32Array(maxY.length);
-      for (let k = 0; k < ys.length; k++) ys[k] = path ? path.getPointAtLength(k * step).y + top : 0;
-      const minAfter = new Float32Array(ys.length);
-      let m = -Infinity;
-      for (let k = 0; k < ys.length; k++) maxY[k] = m = Math.max(m, ys[k]);
-      m = Infinity;
-      for (let k = ys.length - 1; k >= 0; k--) minAfter[k] = m = Math.min(m, ys[k]);
-      return { step, maxY, minAfter };
-    });
+    samples.current = back.current.map((path, i) => sampleOf(path, i));
     // Scroll events already arrive at most once per frame, so draw directly.
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -324,6 +330,10 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
     if (i < 0 || !el) return;
     const leg = legs[pieces[i].leg];
     el.setAttribute("d", LEGS.knot(leg.w, leg.h, leg.anchors, leg.variant, k)[0].d);
+    if (k <= 0.001 || k >= 0.999) {
+      lengths.current[i] = el.getTotalLength();
+      samples.current[i] = sampleOf(el, i);
+    }
     update();
   });
 
