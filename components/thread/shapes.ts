@@ -346,7 +346,7 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   const narrow = w < 768;
   // Size and place the drawing: right side on wide screens, low and centred on phones.
   const size = narrow ? Math.min(w * 0.9, h * 0.5) : Math.min(h * 0.6, w * 0.4);
-  const right = narrow ? (w + THINKER.width * size) / 2 : w * 0.95;
+  const right = narrow ? (w + THINKER.width * size) / 2 : w * 0.92;
   const left = right - THINKER.width * size;
   const top = h * 0.88 - size;
   const pts = THINKER.line.map(([x, y]) => P(left + x * size, top + y * size));
@@ -365,7 +365,13 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   }
 
   const xIn = w * EDGE;
-  const entry = smooth([P(xIn, 0), P(xIn, top * 0.6), P(Math.min(w - 8, start.x + 40), start.y - size * 0.18), start], 0.6);
+  // Come down a channel just right of the drawing, then hook left into its tail, so the
+  // arriving thread never crosses the figure.
+  const lane = Math.min(w - 10, right + Math.max(24, w * 0.035));
+  const entry = smooth(
+    [P(xIn, 0), P(lane, Math.min(top * 0.5, 90)), P(lane, top + size * 0.35), P(lane, start.y - size * 0.12), start],
+    0.5,
+  );
   return [{ d: entry + " " + pts.slice(1).map((p) => `L${f(p.x)},${f(p.y)}`).join(" ") }];
 };
 
