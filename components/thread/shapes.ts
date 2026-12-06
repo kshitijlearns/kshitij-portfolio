@@ -19,7 +19,8 @@ export type Box = Pt & { w: number; h: number };
 export type Anchors = Record<string, Box>;
 /** A piece of a leg. Strands with overlapping from/to ranges draw at the same time (the thread splits). */
 /** `width` overrides the thread's stroke width for this strand (px). */
-export type Strand = { d: string; from?: number; to?: number; width?: number };
+/** `speed` multiplies how fast the line glides while drawing this strand (dense drawings). */
+export type Strand = { d: string; from?: number; to?: number; width?: number; speed?: number };
 export type LegBuilder = (w: number, h: number, a: Anchors, variant: number, untangle: number) => Strand[];
 
 export const EDGE = 0.88;
@@ -315,8 +316,15 @@ const world: LegBuilder = (w, h, _a, v) => {
  * bottom of the loop, then runs out underneath to the right margin.
  */
 const talk: LegBuilder = (w, h, a) => {
-  const narrow = w < 768;
-  const box = a.talk && a.talk.w ? a.talk : narrow ? { x: w * 0.05, y: h * 0.7, w: w * 0.9, h: h * 0.2 } : { x: w * 0.56, y: h * 0.1, w: w * 0.4, h: h * 0.8 };
+  // Stacked (phones): the drawing's box sits below the paragraph. Read from the layout itself,
+  // as the section is narrower than the viewport the CSS breakpoint sees by the scrollbar.
+  const narrow = a.talk && a.copy ? a.talk.y > a.copy.y : w < 768;
+  let box = a.talk && a.talk.w ? a.talk : narrow ? { x: w * 0.05, y: h * 0.7, w: w * 0.9, h: h * 0.2 } : { x: w * 0.56, y: h * 0.1, w: w * 0.4, h: h * 0.8 };
+  // Beside the text, keep clear of the paragraph (wider than the heading on mid-size screens).
+  if (!narrow && a.copy && a.copy.w) {
+    const x = Math.max(box.x, a.copy.x + a.copy.w + Math.max(24, w * 0.02));
+    box = { ...box, x, w: box.x + box.w - x };
+  }
   const size = Math.min(box.h, box.w / TALK.width);
   const left = box.x + (box.w - TALK.width * size) / 2;
   const top = box.y + (box.h - size) / 2;
@@ -343,7 +351,15 @@ const talk: LegBuilder = (w, h, a) => {
     false,
   );
   const line = (q: Pt[]) => q.slice(1).map((p) => `L${f(p.x)},${f(p.y)}`).join(" ");
-  return [{ d: `${entry} ${line(pts)} ${line(back)}${tail}` }];
+  // Pace: the figure is due complete once the pen (70% down the screen) reaches its top, so
+  // it finishes as soon as all of it is on screen (the tip may not run below 82% of the
+  // screen) and well before the section reaches the top. The way out takes the rest.
+  const drawn = Math.min(0.5, Math.max(0.15, top / h));
+  const last = pts[pts.length - 1];
+  return [
+    { d: `${entry} ${line(pts)}`, from: 0, to: drawn, speed: 3 },
+    { d: `M${f(last.x)},${f(last.y)} ${line(back)}${tail}`, from: drawn, to: 1 },
+  ];
 };
 
 /**

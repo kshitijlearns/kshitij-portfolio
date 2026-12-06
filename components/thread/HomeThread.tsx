@@ -12,9 +12,9 @@ const TIP_MAX = 0.82;
 /** …and never trails above this, so the pen tip is always on screen. */
 const TIP_MIN = 0.12;
 /** The drawn end glides toward where the scroll says it should be: at most this fast (px/s)… */
-const GLIDE_SPEED = 850;
+const GLIDE_SPEED = 1200;
 /** …or this share of the remaining distance per second, whichever is faster (so big jumps still catch up). */
-const GLIDE_CATCH_UP = 0.8;
+const GLIDE_CATCH_UP = 2;
 /** Below the speed cap, how quickly it settles (1/s). */
 const GLIDE_EASE = 9;
 /** Horizontal bands (fraction of width) where the thread passes OVER big titles. */
@@ -28,7 +28,7 @@ const MAX_TIPS = 2;
 
 type Leg = { name: LegName; variant: number; top: number; w: number; h: number; anchors: Anchors; weave: boolean };
 /** One drawable piece of the thread. `from`/`to` = slice of its leg's progress. */
-type Piece = { leg: number; d: string; from: number; to: number; width?: number };
+type Piece = { leg: number; d: string; from: number; to: number; width?: number; speed?: number };
 
 const UntangleContext = createContext<MotionValue<number> | null>(null);
 /** 0 = knotted, 1 = pulled straight. Drive it from the contact section's drag area. */
@@ -125,7 +125,7 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           nextReveals.push({ el: n, leg: i, at: Number(n.dataset.revealAt) });
         });
         for (const s of LEGS[leg.name](leg.w, leg.h, anchors, leg.variant, leg.name === "knot" ? untangle.get() : 0)) {
-          nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1, width: s.width });
+          nextPieces.push({ leg: i, d: s.d, from: s.from ?? 0, to: s.to ?? 1, width: s.width, speed: s.speed });
         }
       });
       reveals.current = nextReveals;
@@ -241,7 +241,10 @@ export function HomeThread({ children }: { children: React.ReactNode }) {
           raf.current = 0;
         } else {
           const eased = Math.abs(gap) * (1 - Math.exp(-GLIDE_EASE * dt));
-          const capped = Math.max(GLIDE_SPEED, Math.abs(gap) * GLIDE_CATCH_UP) * dt;
+          // dense drawings glide faster, so they keep up with the scroll (Strand.speed)
+          const st = stages.current.find((q) => shown.current < q.start + q.len) ?? stages.current[stages.current.length - 1];
+          const k = (st && pieces[st.idx[0]]?.speed) || 1;
+          const capped = Math.max(GLIDE_SPEED * k, Math.abs(gap) * GLIDE_CATCH_UP * k) * dt;
           shown.current += Math.sign(gap) * Math.min(eased, capped);
           raf.current = requestAnimationFrame(tick);
         }
