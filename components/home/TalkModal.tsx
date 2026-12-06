@@ -62,12 +62,14 @@ export function TalkModal({ open, onClose, talk, email }: { open: boolean; onClo
   };
 
   if (!mounted) return null;
-  const field = "w-full border-b border-line bg-transparent pb-4 pt-3 text-xl text-fg outline-none transition-colors placeholder:text-muted focus:border-fg md:text-2xl";
+  // Desktop sizes follow the screen width (a box about two thirds of it wide), so the dialog keeps its proportions.
+  const field = "w-full border-b border-line bg-transparent pb-4 pt-3 text-xl text-fg outline-none transition-colors placeholder:text-muted focus:border-fg md:pb-[1.1vw] md:pt-[0.9vw] md:text-[max(1.05rem,1.15vw)]";
+  const label = "kicker md:text-[max(0.68rem,0.73vw)]";
   return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
-          className="theme-dark fixed inset-0 z-[90] flex items-center justify-center p-4 md:p-10"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-4 md:p-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -80,46 +82,46 @@ export function TalkModal({ open, onClose, talk, email }: { open: boolean; onClo
             aria-modal="true"
             aria-labelledby={titleId}
             data-lenis-prevent
-            className="relative grid max-h-full w-full max-w-[82rem] gap-10 overflow-y-auto border border-line bg-bg p-7 text-fg md:grid-cols-[1fr_1.15fr] md:gap-16 md:p-12"
+            className="theme-dark relative grid max-h-full w-full gap-10 overflow-y-auto border border-line bg-bg p-7 text-fg md:w-[67vw] md:max-w-[86rem] md:grid-cols-[1fr_1.1fr] md:gap-[3vw] md:p-[2.7vw]"
             initial={{ opacity: 0, y: 28, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.5, ease }}
           >
-            <button type="button" onClick={onClose} aria-label={talk.close} className="absolute right-5 top-5 grid size-11 place-items-center md:right-9 md:top-9">
-              <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <button type="button" onClick={onClose} aria-label={talk.close} className="absolute right-5 top-5 grid size-11 place-items-center md:right-[2vw] md:top-[2vw]">
+              <svg viewBox="0 0 24 24" className="size-7 md:size-[max(1.4rem,1.6vw)]" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M4 4l16 16M20 4L4 20" />
               </svg>
             </button>
 
             <div className="flex flex-col justify-between gap-10 pr-12 md:pr-0">
-              <h2 id={titleId} className="display text-[18vw] uppercase leading-[0.86] md:text-[min(8.6vw,9.5rem)]">
+              <h2 id={titleId} className="display text-[18vw] uppercase leading-[0.86] md:text-[7.3vw]">
                 {talk.title[0]}
                 <span className="block text-accent">{talk.title[1]}</span>
               </h2>
-              <p className="text-xl leading-snug tracking-[-0.02em] md:text-2xl">
+              <p className="text-xl leading-snug tracking-[-0.02em] md:text-[max(1.1rem,1.25vw)]">
                 {talk.subtitle.map((line) => (
                   <span key={line} className="block">{line}</span>
                 ))}
               </p>
             </div>
 
-            <form onSubmit={send} className="flex flex-col gap-10 md:pt-12">
-              <div className="grid gap-10 sm:grid-cols-2 sm:gap-8">
+            <form onSubmit={send} className="flex flex-col gap-10 md:gap-[3vw] md:pt-[2.6vw]">
+              <div className="grid gap-10 sm:grid-cols-2 sm:gap-8 md:gap-[2vw]">
                 <label className="block">
-                  <span className="kicker">{talk.nameLabel}</span>
+                  <span className={label}>{talk.nameLabel}</span>
                   <input ref={first} name="name" required autoComplete="name" placeholder={talk.namePlaceholder} className={field} />
                 </label>
                 <label className="block">
-                  <span className="kicker">{talk.emailLabel}</span>
+                  <span className={label}>{talk.emailLabel}</span>
                   <input name="email" type="email" required autoComplete="email" placeholder={talk.emailPlaceholder} className={field} />
                 </label>
               </div>
               <label className="block">
-                <span className="kicker">{talk.messageLabel}</span>
-                <textarea name="message" required rows={5} placeholder={talk.messagePlaceholder} className={`${field} resize-none`} />
+                <span className={label}>{talk.messageLabel}</span>
+                <textarea name="message" required rows={4} placeholder={talk.messagePlaceholder} className={`${field} resize-none`} />
               </label>
-              <button type="submit" className="display link-underline flex items-center gap-3 self-end pb-2 text-3xl uppercase tracking-[-0.04em] md:text-4xl">
+              <button type="submit" className="display link-underline flex items-center gap-3 self-end pb-2 text-3xl uppercase tracking-[-0.04em] md:text-[max(1.6rem,1.8vw)]">
                 {talk.send}
                 <span aria-hidden="true" className="text-[0.8em]">↗</span>
               </button>
