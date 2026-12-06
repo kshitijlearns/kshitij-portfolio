@@ -3,7 +3,8 @@
  * continuous line: every leg starts at (EDGE·width, 0) — exactly where the
  * previous leg ended — and finishes at (EDGE·width, height). A leg may split
  * into parallel strands that rejoin before it ends (the capabilities orbit). Only the hero
- * leg starts elsewhere (the beginning of the thread) and the knot leg ends
+ * leg starts elsewhere (the beginning of the thread); About hands over to the knot leg in
+ * the knot's own lane (see contactLane), and the knot leg ends
  * off-screen (its end).
  *
  * Builders receive their section's pixel size plus the section-local boxes of
@@ -345,8 +346,10 @@ const talk: LegBuilder = (w, h, a) => {
   const back = TALK.exit.map(at);
   const end = back[back.length - 1];
   const under = bottom + Math.max(16, size * 0.14);
+  // Hand over to Contact in its lane, so the thread carries straight on down across the seam.
+  const out = contactLane(w);
   const tail = smooth(
-    [end, P(end.x - size * 0.05, end.y + size * 0.08), P(end.x + size * 0.2, under), P(Math.max(xIn - size * 0.3, end.x + size * 0.5), under), P(xIn, Math.max(under + 40, (under + h) / 2)), P(xIn, h)],
+    [end, P(end.x - size * 0.05, end.y + size * 0.08), P(end.x + size * 0.2, under), P(Math.max(out - size * 0.3, end.x + size * 0.5), under), P(out, Math.max(under + 40, (under + h) / 2)), P(out, h)],
     0.5,
     false,
   );
@@ -361,6 +364,17 @@ const talk: LegBuilder = (w, h, a) => {
     { d: `M${f(last.x)},${f(last.y)} ${line(back)}${tail}`, from: drawn, to: 1 },
   ];
 };
+
+/**
+ * The x at which the thread crosses from About into Contact: the channel just right of
+ * Contact's drawing that it comes down (both sections are full width, so both legs agree).
+ */
+function contactLane(w: number) {
+  const narrow = w < 768;
+  // on phones the drawing is centred and at most 90% of the width wide
+  const right = narrow ? (w + THINKER.width * w * 0.9) / 2 : w * 0.92;
+  return Math.min(w - 10, right + Math.max(24, w * 0.035));
+}
 
 /**
  * The end of the thread: it drops down the right margin into the tail of a single-line
@@ -396,12 +410,11 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   const lifts = t > 0.98 ? new Set<number>(IDEA.breaks) : null;
   const start = pts[0];
 
-  const xIn = w * EDGE;
-  // Come down a channel just right of the drawing, then hook left into its tail, so the
-  // arriving thread never crosses the figure.
-  const lane = Math.min(w - 10, right + Math.max(24, w * 0.035));
+  // Come straight down a channel just right of the drawing (where About handed over), then
+  // hook left into its tail, so the arriving thread never crosses the figure.
+  const lane = contactLane(w);
   const entry = smooth(
-    [P(xIn, 0), P(lane, Math.min(top * 0.5, 90)), P(lane, top + size * 0.35), P(lane, start.y - size * 0.12), start],
+    [P(lane, 0), P(lane, top + size * 0.35), P(lane, start.y - size * 0.12), start],
     0.5,
   );
   const body = pts
