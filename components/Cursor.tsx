@@ -51,7 +51,7 @@ export function Cursor() {
       aria-hidden="true"
       data-hidden="true"
       data-state="idle"
-      className="pointer-events-none fixed left-0 top-0 z-[90] hidden [@media(hover:hover)_and_(pointer:fine)]:block data-[hidden=true]:opacity-0"
+      className="pointer-events-none fixed left-0 top-0 z-[95] hidden [@media(hover:hover)_and_(pointer:fine)]:block data-[hidden=true]:opacity-0"
     >
       <span className="kicker -translate-x-1/2 -translate-y-1/2 flex size-7 items-center justify-center rounded-full border border-accent text-[0] text-paper transition-[width,height,background-color,font-size] duration-300 ease-out [[data-state=label]_&]:size-24 [[data-state=label]_&]:bg-accent [[data-state=label]_&]:text-[0.7rem] [[data-state=link]_&]:size-12" />
     </div>
