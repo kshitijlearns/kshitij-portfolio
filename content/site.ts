@@ -62,7 +62,7 @@ export const site: SiteContent = {
     lines: ["From what", "people need", "to what", "feels right."],
     drift: [-4, 4, -4, 4],
     paragraph:
-      "EVERY PRODUCT CARRIES A HUMAN IMPRINT. Mine comes from understanding people, shaping how things feel, and building the systems that make them work.",
+      "Every product carries a human imprint. Mine comes from understanding people, shaping how things feel, and building the systems that make them work.",
     tagline: "Product designer. Curious builder.",
   },
 

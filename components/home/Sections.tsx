@@ -222,8 +222,9 @@ export function ProjectWorld({ project, index }: { project: Project; index: numb
 
 export function About({ about, name }: { about: SiteContent["about"]; name: string }) {
   return (
-    <section id="about" data-scene="fingerprint" aria-labelledby="about-heading" className="scene theme-light px-page relative flex min-h-[100svh] items-center overflow-hidden py-28">
-      <div data-anchor="print" className="absolute right-[2%] top-[8%] h-[84%] w-[38%] opacity-90 max-md:right-[-30%] max-md:w-[70%] max-md:opacity-40" />
+    <section id="about" data-scene="talk" aria-labelledby="about-heading" className="scene theme-light px-page relative flex min-h-[100svh] items-center overflow-hidden py-28 max-md:flex-col max-md:justify-center">
+      {/* Where the thread draws the two people talking; below the text on phones. */}
+      <div data-anchor="talk" className="absolute right-[3%] top-[10%] h-[80%] w-[45%] max-md:order-last max-md:relative max-md:right-auto max-md:top-auto max-md:mt-14 max-md:h-[40vw] max-md:w-full" />
       <div className="relative z-10 w-full md:w-[58%]">
         <Lines nowrap id="about-heading" lines={about.lines} indents={[0, 0.45, 0, 0.45]} drift={about.drift} driftOver="self" className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.055em] md:text-[5.8vw]" />
         <FadeIn delay={0.2}>

@@ -12,6 +12,7 @@
 
 import { BIRD } from "./bird";
 import { IDEA, THINKER } from "./thinker";
+import { TALK } from "./talk";
 
 export type Pt = { x: number; y: number };
 export type Box = Pt & { w: number; h: number };
@@ -307,34 +308,42 @@ const world: LegBuilder = (w, h, _a, v) => {
   return [{ d: smooth(pts, 0.6) }];
 };
 
-/** Fingerprint: winds inward, then back out between its own rings, and leaves. */
-const fingerprint: LegBuilder = (w, h, a) => {
-  const box = a.print && a.print.w ? a.print : { x: w * 0.6, y: h * 0.1, w: w * 0.34, h: h * 0.8 };
-  const cx = box.x + box.w / 2;
-  const cy = box.y + box.h * 0.5;
-  const rx = box.w / 2;
-  const ry = box.h / 2;
-  const turns = 6;
-  const per = 56;
-  const gap = 0.9 / turns; // radial spacing per turn
-  const pts: Pt[] = [P(w * EDGE, 0), P(w * EDGE, box.y * 0.6)];
-  const ring = (k: number, ang: number) => {
-    const wob = 1 + 0.03 * Math.sin(ang * 3 + 1);
-    return P(cx + Math.cos(ang) * rx * k * wob, cy + Math.sin(ang) * ry * k * wob * (1 - 0.12 * Math.sin(ang)));
-  };
-  // inward
-  for (let i = 0; i <= turns * per; i++) {
-    const t = i / per;
-    pts.push(ring(1 - gap * t, -Math.PI / 2 + t * Math.PI * 2));
-  }
-  // outward, half a ring further out so the strands interleave
-  for (let i = 0; i <= turns * per; i++) {
-    const t = i / per;
-    pts.push(ring(0.1 + gap * 0.5 + gap * t, -Math.PI / 2 + Math.PI + t * Math.PI * 2));
-  }
-  const last = pts[pts.length - 1];
-  pts.push(P((last.x + w * EDGE) / 2, (last.y + h) / 2), P(w * EDGE, h));
-  return [{ d: polyline(pts) }];
+/**
+ * About: the thread drops down the right margin into the tail of a single-line drawing
+ * (two people talking across a table inside a big loop, see talk.ts) and draws it whole.
+ * The line ends inside the drawing, so it leaves back along lines already drawn to the
+ * bottom of the loop, then runs out underneath to the right margin.
+ */
+const talk: LegBuilder = (w, h, a) => {
+  const narrow = w < 768;
+  const box = a.talk && a.talk.w ? a.talk : narrow ? { x: w * 0.05, y: h * 0.7, w: w * 0.9, h: h * 0.2 } : { x: w * 0.56, y: h * 0.1, w: w * 0.4, h: h * 0.8 };
+  const size = Math.min(box.h, box.w / TALK.width);
+  const left = box.x + (box.w - TALK.width * size) / 2;
+  const top = box.y + (box.h - size) / 2;
+  const at = ([x, y]: readonly number[]) => P(left + x * size, top + y * size);
+  const pts = TALK.line.map(at);
+  const start = pts[0];
+  const right = left + TALK.width * size;
+  const bottom = top + size;
+
+  // In: down a lane just right of the loop, then up into its tail from below.
+  const xIn = w * EDGE;
+  const lane = Math.min(w - 10, right + Math.max(18, w * 0.02));
+  const entry = smooth(
+    [P(xIn, 0), P(lane, Math.min(top * 0.5, 90)), P(lane, start.y), P(lane - size * 0.06, start.y + size * 0.16), P(start.x + size * 0.1, start.y + size * 0.12), start],
+    0.5,
+  );
+  // Out: back over the drawn line, then below the drawing and across to the margin.
+  const back = TALK.exit.map(at);
+  const end = back[back.length - 1];
+  const under = bottom + Math.max(16, size * 0.14);
+  const tail = smooth(
+    [end, P(end.x - size * 0.05, end.y + size * 0.08), P(end.x + size * 0.2, under), P(Math.max(xIn - size * 0.3, end.x + size * 0.5), under), P(xIn, Math.max(under + 40, (under + h) / 2)), P(xIn, h)],
+    0.5,
+    false,
+  );
+  const line = (q: Pt[]) => q.slice(1).map((p) => `L${f(p.x)},${f(p.y)}`).join(" ");
+  return [{ d: `${entry} ${line(pts)} ${line(back)}${tail}` }];
 };
 
 /**
@@ -386,5 +395,5 @@ const knot: LegBuilder = (w, h, _a, _v, untangle) => {
   return [{ d: entry + " " + body }];
 };
 
-export const LEGS = { hero, capabilities, world, fingerprint, knot } satisfies Record<string, LegBuilder>;
+export const LEGS = { hero, capabilities, world, talk, knot } satisfies Record<string, LegBuilder>;
 export type LegName = keyof typeof LEGS;
