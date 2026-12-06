@@ -59,10 +59,11 @@ export const site: SiteContent = {
   },
 
   about: {
-    lines: ["Every lorem", "ipsum dolor", "sit amet."],
+    lines: ["From what", "people need", "to what", "feels right."],
+    drift: [-4, 4, -4, 4],
     paragraph:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    tagline: "Lorem ipsum. Dolor sit amet.",
+      "EVERY PRODUCT CARRIES A HUMAN IMPRINT. Mine comes from understanding people, shaping how things feel, and building the systems that make them work.",
+    tagline: "Product designer. Curious builder.",
   },
 
   contact: {

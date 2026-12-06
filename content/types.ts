@@ -42,6 +42,8 @@ export type SiteContent = {
 
   about: {
     lines: string[];
+    /** Per heading line, sideways slide (vw) while the heading crosses the screen. + is right, − is left. */
+    drift?: number[];
     paragraph: string;
     tagline: string;
   };

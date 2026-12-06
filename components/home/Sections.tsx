@@ -225,11 +225,11 @@ export function About({ about, name }: { about: SiteContent["about"]; name: stri
     <section id="about" data-scene="fingerprint" aria-labelledby="about-heading" className="scene theme-light px-page relative flex min-h-[100svh] items-center overflow-hidden py-28">
       <div data-anchor="print" className="absolute right-[2%] top-[8%] h-[84%] w-[38%] opacity-90 max-md:right-[-30%] max-md:w-[70%] max-md:opacity-40" />
       <div className="relative z-10 w-full md:w-[58%]">
-        <Lines nowrap id="about-heading" lines={about.lines} indents={[0, 0.5, 0.2]} className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.055em] md:text-[5.8vw]" />
+        <Lines nowrap id="about-heading" lines={about.lines} indents={[0, 0.45, 0, 0.45]} drift={about.drift} driftOver="self" className="display text-[12vw] uppercase leading-[0.94] tracking-[-0.055em] md:text-[5.8vw]" />
         <FadeIn delay={0.2}>
           <p className="mt-10 max-w-[38rem] text-lg leading-relaxed text-muted">{about.paragraph}</p>
           <div className="mt-10 border-t border-line pt-8">
-            <p className="display text-3xl uppercase tracking-[-0.04em]">{name}.</p>
+            <p className="display text-3xl uppercase tracking-[-0.04em]">{name}</p>
             <p className="mt-2 font-mono text-sm text-muted">{about.tagline}</p>
           </div>
         </FadeIn>
