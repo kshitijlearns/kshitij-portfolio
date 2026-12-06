@@ -54,6 +54,24 @@ export type SiteContent = {
     email: string;
     untangleHint: string;
     socials: Link[];
+    /** The dialog the cta opens. Sending opens the visitor's mail app, addressed to `email`. */
+    talk: {
+      /** Two lines; the second is set in the accent colour. */
+      title: [string, string];
+      /** One entry per line. */
+      subtitle: string[];
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+      send: string;
+      /** Subject line of the email (the sender's name is added after it). */
+      subject: string;
+      /** Accessible label of the close button. */
+      close: string;
+    };
   };
 };
 

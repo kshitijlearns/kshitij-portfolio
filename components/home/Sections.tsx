@@ -6,6 +6,8 @@ import { FadeIn, Lines } from "../Lines";
 import { scrollToTarget, useLenis } from "../SmoothScroll";
 import { WorldObjects } from "./WorldObjects";
 import { Tangle } from "./Tangle";
+import { TalkModal } from "./TalkModal";
+import { useCallback, useState } from "react";
 
 /* ------------------------------------------------------------------ */
 /* Hero                                                                */
@@ -245,17 +247,20 @@ export function About({ about, name }: { about: SiteContent["about"]; name: stri
 
 export function Contact({ contact }: { contact: SiteContent["contact"] }) {
   const lenis = useLenis();
+  const [talking, setTalking] = useState(false);
+  const closeTalk = useCallback(() => setTalking(false), []);
   return (
     <section id="contact" data-scene="knot" aria-labelledby="contact-heading" className="scene theme-dark px-page relative flex min-h-[100svh] flex-col justify-between overflow-hidden pb-8 pt-32">
       <Tangle hint={contact.untangleHint} />
       <div className="pointer-events-none relative z-10">
         <Lines nowrap id="contact-heading" lines={contact.lines} indents={[0, 0.3, 0]} className="display text-[10.4vw] uppercase leading-[0.94] tracking-[-0.06em] md:text-[7.3vw]" />
         <FadeIn delay={0.3} className="pointer-events-auto mt-12 inline-block">
-          <a href={`mailto:${contact.email}`} className="display link-underline flex items-center gap-4 pb-2 text-3xl uppercase tracking-[-0.04em] md:text-4xl">
+          <button type="button" onClick={() => setTalking(true)} aria-haspopup="dialog" className="display link-underline flex items-center gap-4 pb-2 text-3xl uppercase tracking-[-0.04em] md:text-4xl">
             {contact.cta}
             <span aria-hidden="true" className="text-[0.8em]">↗</span>
-          </a>
+          </button>
         </FadeIn>
+        <TalkModal open={talking} onClose={closeTalk} talk={contact.talk} email={contact.email} />
       </div>
       <div className="relative z-10 mt-20 flex flex-wrap items-end justify-between gap-6">
         <ul className="flex flex-wrap gap-x-8 gap-y-2">

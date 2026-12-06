@@ -76,5 +76,19 @@ export const site: SiteContent = {
       { label: "GitHub", href: "https://github.com/" },
       { label: "Email", href: "mailto:hello@example.com" },
     ],
+    // The dialog that opens from "Let's talk."
+    talk: {
+      title: ["Let's", "talk."],
+      subtitle: ["A problem, an idea,", "a possibility."],
+      nameLabel: "Your name",
+      namePlaceholder: "Your name",
+      emailLabel: "Your email",
+      emailPlaceholder: "you@example.com",
+      messageLabel: "What's on your mind?",
+      messagePlaceholder: "A problem, an idea, or something you're figuring out.",
+      send: "Send message",
+      subject: "Let's talk",
+      close: "Close",
+    },
   },
 };
