@@ -3,11 +3,11 @@ import { loremStudy } from "./_lorem";
 
 export const projectOne: Project = {
   ...loremStudy,
-  slug: "lorem",
+  slug: "curo",
   number: "01",
-  title: "Lorem",
+  title: "Curo",
   category: "Lorem Ipsum",
-  statement: "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do.",
+  statement: "CURO is one place where brands, creators and agencies work together.",
   theme: "light",
   world: "blueprint",
   map: {

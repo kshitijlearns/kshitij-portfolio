@@ -16,15 +16,18 @@ const Lines = ({ n = 3, widths = [100, 82, 64, 90, 70] }: { n?: number; widths?:
   </div>
 );
 
-const Sheet = ({ title, children, className = "" }: { title: string; children?: React.ReactNode; className?: string }) => (
+const Sheet = ({ title, no = "01", children, className = "" }: { title: string; no?: string; children?: React.ReactNode; className?: string }) => (
   <div className={`h-full border border-current bg-bg p-[1.1em] shadow-[0_30px_60px_-30px_rgb(0_0_0/0.35)] ${className}`}>
     <div className="mb-[1em] flex items-center justify-between border-b border-current/40 pb-[0.6em]">
       <span className="kicker text-[0.9em]">{title}</span>
-      <span className="kicker text-[0.75em] opacity-60">Nº 01</span>
+      <span className="kicker text-[0.75em] opacity-60">Nº {no}</span>
     </div>
     {children}
   </div>
 );
+
+/** A short paragraph inside a sheet. */
+const Copy = ({ children }: { children: React.ReactNode }) => <p className="text-[1.2em] leading-snug">{children}</p>;
 
 const Rows = ({ rows }: { rows: [string, string][] }) => (
   <dl className="kicker text-[0.8em]">
@@ -92,9 +95,19 @@ const KITS: Record<WorldKit, Obj[]> = {
         </div>
       ),
     },
-    { x: 70, y: 12, w: "16vw", rotate: 6, speed: 1.1, front: true, el: <Sheet title="Lorem ipsum"><Rows rows={[["Dolor", "₹32,000"], ["Sit", "Active"]]} /></Sheet> },
-    { x: 58, y: 70, w: "30vw", rotate: -3, speed: 1.4, front: true, el: <Sheet title="Ipsum / Dolor 03"><Lines n={3} /></Sheet> },
-    { x: 4, y: 74, w: "18vw", rotate: 4, speed: -0.4, desktopOnly: true, el: <Sheet title="Sit amet"><Lines n={2} /></Sheet> },
+    // Curo: who it's for, one box each, left to right.
+    {
+      x: 4, y: 72, w: "22vw", rotate: 4, speed: -0.4, desktopOnly: true,
+      el: <Sheet title="Brands" no="01"><Copy>Brands use it to reach the right audience for their product by finding the creators whose followers actually fit.</Copy></Sheet>,
+    },
+    {
+      x: 32, y: 75, w: "22vw", rotate: -2, speed: 0.6, front: true, desktopOnly: true,
+      el: <Sheet title="Creators" no="02"><Copy>Creators use it to find brand collaborations that match their style and audience.</Copy></Sheet>,
+    },
+    {
+      x: 60, y: 69, w: "26vw", rotate: -3, speed: 1.4, front: true, desktopOnly: true,
+      el: <Sheet title="Agencies" no="03"><Copy>Agencies use it to run the whole campaign, from picking creators to tracking posts and results, without juggling chats and spreadsheets.</Copy></Sheet>,
+    },
   ],
   assistant: [
     {
