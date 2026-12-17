@@ -101,6 +101,11 @@ export type Project = {
   category: string;
   /** One-liner for the home page and the "next project" block. */
   statement: string;
+  /**
+   * Optional heading + line for the top right of the home-page world. With it, the
+   * statement moves to sit just above the giant title on the left.
+   */
+  pitch?: { heading: string; text: string };
   theme: "light" | "dark";
   world: WorldKit;
 

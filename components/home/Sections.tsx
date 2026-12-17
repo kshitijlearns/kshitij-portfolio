@@ -198,17 +198,37 @@ export function ProjectWorld({ project, index }: { project: Project; index: numb
         <p className="kicker bg-bg">
           {project.number} / {project.category}
         </p>
-        <p className="hidden max-w-[24rem] bg-bg text-[0.95rem] leading-snug md:block">{project.statement}</p>
+        {project.pitch ? (
+          <div className="hidden max-w-[24rem] bg-bg md:block">
+            <p className="display text-[1.7rem] uppercase leading-[0.9] tracking-[-0.04em]">{project.pitch.heading}</p>
+            <p className="mt-3 text-[0.95rem] leading-snug">{project.pitch.text}</p>
+          </div>
+        ) : (
+          <p className="hidden max-w-[24rem] bg-bg text-[0.95rem] leading-snug md:block">{project.statement}</p>
+        )}
       </div>
 
-      <h3 id={`world-${project.slug}`} className="px-page absolute inset-x-0 top-[50%] z-10 -translate-y-1/2">
-        <Link href={href} className="display block text-[24vw] font-[850] uppercase leading-[0.82] tracking-[-0.035em] transition-colors duration-500 hover:text-accent">
-          {project.title}
-        </Link>
-      </h3>
+      <div className="px-page absolute inset-x-0 top-[50%] z-10 -translate-y-1/2">
+        {/* With a pitch at the top right, the statement sits just above the title (without moving it). */}
+        {project.pitch && (
+          <p className="absolute bottom-full z-30 mb-[0.8vw] max-w-[26rem] bg-bg text-[0.95rem] leading-snug max-md:max-w-[16rem] max-md:text-sm">{project.statement}</p>
+        )}
+        <h3 id={`world-${project.slug}`}>
+          <Link href={href} className="display block text-[24vw] font-[850] uppercase leading-[0.82] tracking-[-0.035em] transition-colors duration-500 hover:text-accent">
+            {project.title}
+          </Link>
+        </h3>
+      </div>
 
       <div className="px-page absolute inset-x-0 bottom-8 z-30 flex items-end justify-between gap-6">
-        <p className="max-w-[16rem] bg-bg text-sm leading-snug md:hidden">{project.statement}</p>
+        {project.pitch ? (
+          <div className="max-w-[16rem] bg-bg md:hidden">
+            <p className="display text-lg uppercase leading-[0.9] tracking-[-0.04em]">{project.pitch.heading}</p>
+            <p className="mt-2 text-sm leading-snug">{project.pitch.text}</p>
+          </div>
+        ) : (
+          <p className="max-w-[16rem] bg-bg text-sm leading-snug md:hidden">{project.statement}</p>
+        )}
         <Link href={href} className="kicker link-underline group flex items-center gap-3 bg-bg py-2" data-cursor="Open">
           Explore project
           <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
