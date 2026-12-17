@@ -9,8 +9,8 @@ export const projectOne: Project = {
   category: "Lorem Ipsum",
   statement: "CURO is one place where brands, creators and agencies work together.",
   pitch: {
-    heading: "A multi-agent creator studio",
-    text: "Multiple AI agents that work together to help you plan, record and grow your content.",
+    heading: "A Digital Service Innovation project",
+    text: "CURO is one place where brands, creators and agencies work together.",
   },
   theme: "light",
   world: "blueprint",
