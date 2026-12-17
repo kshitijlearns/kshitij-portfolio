@@ -81,20 +81,6 @@ type Obj = {
 
 const KITS: Record<WorldKit, Obj[]> = {
   blueprint: [
-    {
-      x: 6, y: 8, w: "40vw", speed: 0.6,
-      el: (
-        <div className="relative aspect-[16/9] border-2 border-current">
-          <div className="absolute inset-y-0 left-[38%] border-l border-current" />
-          <div className="absolute inset-x-0 top-[55%] border-t border-current" />
-          <div className="absolute left-[62%] top-0 h-[55%] border-l border-current" />
-          <div className="absolute left-[6%] top-[12%] h-[28%] w-[24%] border border-current/60" />
-          <div className="absolute left-[44%] top-[14%] size-[12%] rounded-full border border-current/60" />
-          <span className="kicker absolute bottom-2 left-3 text-[0.7rem]">Lorem 01</span>
-          <span className="kicker absolute bottom-2 right-3 text-[0.7rem]">2 ips / 1 dol</span>
-        </div>
-      ),
-    },
     // Curo: who it's for, one box each, left to right.
     {
       x: 4, y: 72, w: "22vw", rotate: 4, speed: -0.4, desktopOnly: true,
