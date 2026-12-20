@@ -6,7 +6,7 @@ export const projectOne: Project = {
   slug: "curo",
   number: "01",
   title: "Curo",
-  category: "Lorem Ipsum",
+  category: "Agentic AI",
   statement: "An agentic system project orchestrating multiple AI agents with defined roles and seamless handoffs",
   pitch: {
     heading: "A Digital Service Innovation",
