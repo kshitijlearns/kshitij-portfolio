@@ -9,7 +9,7 @@ export const projectOne: Project = {
   category: "Lorem Ipsum",
   statement: "An agentic system project orchestrating multiple AI agents with defined roles and seamless handoffs",
   pitch: {
-    heading: "A Digital Service Innovation project",
+    heading: "A Digital Service Innovation",
     text: "CURO is one place where brands, creators and agencies work together.",
   },
   theme: "light",
