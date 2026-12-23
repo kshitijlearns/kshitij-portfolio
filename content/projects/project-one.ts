@@ -10,6 +10,10 @@ export const projectOne: Project = {
   statement: "An agentic system project orchestrating multiple AI agents with defined roles and seamless handoffs",
   summary:
     "An AI-driven system that helps agencies match brands with the right creators and run campaigns planned, tested, and delivered on top of genuine audience insights instead of guesswork",
+  overview: {
+    heading: "Results arrive after the money is gone.",
+    copy: "The influencer marketing ecosystem largely runs on guesswork. Brands invest without clear ROI, Agencies struggle to match the right creators, and Creators produce content without fully understanding audience needs. As a result, performance is only known after posting the content by which time budget and effort are already spent.",
+  },
   pitch: {
     heading: "A Digital Service Innovation",
     text: "CURO is one place where brands, creators and agencies work together.",
