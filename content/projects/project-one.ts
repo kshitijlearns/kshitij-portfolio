@@ -13,7 +13,7 @@ export const projectOne: Project = {
   tagline: { lead: "Aligning", big: ["Creators", "& Brands"], rest: ["through real", "audience behaviour"] },
   overview: {
     heading: "Results arrive after the money is gone.",
-    copy: "The influencer marketing ecosystem largely runs on guesswork. Brands invest without clear ROI, Agencies struggle to match the right creators, and Creators produce content without fully understanding audience needs. As a result, performance is only known after posting the content by which time budget and effort are already spent.",
+    copy: "The **influencer marketing ecosystem** largely runs on guesswork. **Brands** invest without clear ROI, **Agencies** struggle to match the right creators, and **Creators** produce content without fully understanding audience needs. As a result, performance is only known after posting the content by which time budget and effort are already spent.",
   },
   pitch: {
     heading: "A Digital Service Innovation",

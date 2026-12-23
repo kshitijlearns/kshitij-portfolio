@@ -126,14 +126,26 @@ export function Tagline({ lead, big, rest }: { lead: string; big: string[]; rest
   );
 }
 
-/** Heading on the left, supporting copy on the right. */
+/** Copy with **phrases** in the full text colour instead of the muted one. */
+const highlight = (copy: string) =>
+  copy.split("**").map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="text-fg">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
+/** Heading on the left, supporting copy on the right. Wrap phrases of the copy in ** to highlight them. */
 export function ChapterHeading({ heading, copy }: { heading: string; copy?: string }) {
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-16">
       <Lines lines={[heading]} className="text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.045em] md:text-[5.3vw]" />
       {copy && (
         <FadeIn delay={0.15}>
-          <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{copy}</p>
+          <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{highlight(copy)}</p>
         </FadeIn>
       )}
     </div>
