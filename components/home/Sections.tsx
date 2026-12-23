@@ -211,7 +211,7 @@ export function ProjectWorld({ project, index }: { project: Project; index: numb
       <div className="px-page absolute inset-x-0 top-[50%] z-10 -translate-y-1/2">
         {/* With a pitch at the top right, the statement sits just above the title (without moving it). */}
         {project.pitch && (
-          <p className="absolute bottom-full z-30 mb-[0.8vw] max-w-[26rem] bg-bg text-[0.95rem] leading-snug max-md:max-w-[16rem] max-md:text-sm">{project.statement}</p>
+          <p className="absolute bottom-full z-30 mb-[0.8vw] max-w-[26rem] bg-bg text-[0.95rem] leading-snug lg:[@media(max-height:740px)]:max-w-[48rem] max-md:max-w-[16rem] max-md:text-sm">{project.statement}</p>
         )}
         <h3 id={`world-${project.slug}`}>
           <Link href={href} className="display block text-[24vw] font-[850] uppercase leading-[0.82] tracking-[-0.035em] transition-colors duration-500 hover:text-accent">
