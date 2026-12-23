@@ -37,29 +37,10 @@ export default async function CaseStudyPage({ params }: Props) {
         <Lines as="h1" nowrap lines={[p.title]} className="display mt-8 text-[22vw] uppercase leading-[0.84] tracking-[-0.07em] md:text-[13.3vw]" />
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-8">
           <FadeIn>
-            <p className="max-w-[52rem] text-[1.6rem] leading-[1.15] tracking-[-0.03em] md:text-[2.5vw]">{p.summary}</p>
+            <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{p.summary}</p>
           </FadeIn>
           <span className="kicker text-muted">Project study</span>
         </div>
-
-        <div className="mt-20 md:mt-28">
-          <ProductMap nodes={p.map.nodes} caption={p.map.caption} />
-        </div>
-
-        <FadeIn>
-          <dl className="mt-20 grid gap-x-16 border-t border-line md:grid-cols-[1fr_1fr_1fr]">
-            {[
-              ["Role", p.meta.role, ""],
-              ["Scope", p.meta.scope, "md:col-span-2"],
-              ["Responsibilities", p.meta.responsibilities, "md:col-span-3"],
-            ].map(([k, v, cls]) => (
-              <div key={k} className={`border-b border-line py-6 ${cls}`}>
-                <dt className="kicker text-muted">{k}</dt>
-                <dd className="mt-2 text-[0.95rem]">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </FadeIn>
       </header>
 
       {/* ------------------------------------------------------ Chapters */}

@@ -16,6 +16,5 @@ export const projectTwo: Project = {
       { kind: "list", title: "Dolor sit amet", rows: ["Lorem", "Ipsum", "Dolor"] },
       { kind: "page", title: "Consectetur" },
     ],
-    caption: "Product map / lorem ipsum + dolor sit amet",
   },
 };

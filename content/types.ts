@@ -109,10 +109,9 @@ export type Project = {
   theme: "light" | "dark";
   world: WorldKit;
 
-  /** Large sentence under the case-study title. */
+  /** Short paragraph under the case-study title. */
   summary: string;
-  map: { nodes: MapNode[]; caption: string };
-  meta: { role: string; scope: string; responsibilities: string };
+  map: { nodes: MapNode[] };
 
   overview: { heading: string; copy: string };
   problem: { heading: string; copy: string };

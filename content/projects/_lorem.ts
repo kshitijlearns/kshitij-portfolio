@@ -10,11 +10,6 @@ export const loremStudy: Omit<
   "slug" | "number" | "title" | "category" | "statement" | "theme" | "world" | "map"
 > = {
   summary: "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod.",
-  meta: {
-    role: "Lorem ipsum",
-    scope: "Dolor sit amet + consectetur adipiscing",
-    responsibilities: "Lorem ipsum / Dolor sit / Amet consectetur / Adipiscing elit",
-  },
   overview: {
     heading: "Lorem ipsum dolor sit amet consectetur.",
     copy: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",

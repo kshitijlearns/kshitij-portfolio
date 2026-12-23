@@ -58,7 +58,7 @@ function NodeBox({ node }: { node: MapNode }) {
 }
 
 /** Data-driven diagram: boxes joined by arrows. Stacks vertically on phones. */
-export function ProductMap({ nodes, caption, small }: { nodes: MapNode[]; caption?: string; small?: boolean }) {
+export function ProductMap({ nodes, small }: { nodes: MapNode[]; small?: boolean }) {
   return (
     <FadeIn>
       <figure className={`mx-auto ${small ? "max-w-[900px]" : "max-w-[1200px]"}`}>
@@ -77,7 +77,6 @@ export function ProductMap({ nodes, caption, small }: { nodes: MapNode[]; captio
             </div>
           ))}
         </div>
-        {caption && <figcaption className="kicker mt-8 text-muted">{caption}</figcaption>}
       </figure>
     </FadeIn>
   );
