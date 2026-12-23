@@ -109,6 +109,23 @@ export function Chapter({
   );
 }
 
+/** Large lockup under the title. Everything is sized in em, so the root font size scales it as one piece. */
+export function Tagline({ lead, big, rest }: { lead: string; big: string[]; rest: string[] }) {
+  const lines = (items: string[]) =>
+    items.map((t) => (
+      <span key={t} className="block">
+        {t}{" "}
+      </span>
+    ));
+  return (
+    <p className="grid w-max grid-cols-[auto_auto] items-baseline-last gap-x-[0.27em] whitespace-nowrap text-[9vw] font-semibold leading-[0.97] tracking-[-0.04em] [word-spacing:0.08em] md:text-[4.6vw]">
+      <span className="col-span-2 text-[0.68em] leading-[1.15] text-muted">{lead} </span>
+      <span className="font-bold">{lines(big)}</span>
+      <span className="text-[0.68em] leading-[1.08] text-muted">{lines(rest)}</span>
+    </p>
+  );
+}
+
 /** Heading on the left, supporting copy on the right. */
 export function ChapterHeading({ heading, copy }: { heading: string; copy?: string }) {
   return (

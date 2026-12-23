@@ -109,8 +109,10 @@ export type Project = {
   theme: "light" | "dark";
   world: WorldKit;
 
-  /** Short paragraph under the case-study title. */
+  /** Short paragraph under the case-study title; also the page description for search and link previews. */
   summary: string;
+  /** Optional large lockup shown under the title in place of the summary: small lead, big lines, small lines beside them. */
+  tagline?: { lead: string; big: string[]; rest: string[] };
   map: { nodes: MapNode[] };
 
   overview: { heading: string; copy: string };

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getNextProject, getProject, projects } from "@/content/projects";
 import { FadeIn, Lines } from "@/components/Lines";
 import { StudyThread } from "@/components/study/StudyThread";
-import { Chapter, ChapterHeading, Flow, Notes, ProductMap } from "@/components/study/Study";
+import { Chapter, ChapterHeading, Flow, Notes, ProductMap, Tagline } from "@/components/study/Study";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,7 +37,7 @@ export default async function CaseStudyPage({ params }: Props) {
         <Lines as="h1" nowrap lines={[p.title]} className="display mt-8 text-[22vw] uppercase leading-[0.84] tracking-[-0.07em] md:text-[13.3vw]" />
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-8">
           <FadeIn>
-            <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{p.summary}</p>
+            {p.tagline ? <Tagline {...p.tagline} /> : <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{p.summary}</p>}
           </FadeIn>
           <span className="kicker text-muted">Project study</span>
         </div>
