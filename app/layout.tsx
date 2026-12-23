@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { site } from "@/content/site";
+import { projects } from "@/content/projects";
 import { Header } from "@/components/Header";
 import { Loader } from "@/components/Loader";
 import { Cursor } from "@/components/Cursor";
@@ -48,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SmoothScroll>
           <Loader />
-          <Header />
+          <Header studies={projects.map((p) => p.slug)} />
           <main id="main-content" tabIndex={-1} className="outline-none">
             {children}
           </main>

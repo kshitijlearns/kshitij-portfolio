@@ -83,6 +83,10 @@ body {
 [id] {
   scroll-margin-top: 5rem;
 }
+/* Study chapters: the smooth scroll already leaves room for the fixed nav. */
+article > section[id] {
+  scroll-margin-top: 0;
+}
 
 /* Home scenes paint their background BELOW the page thread (see HomeThread). */
 .scene {

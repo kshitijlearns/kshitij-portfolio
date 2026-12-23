@@ -8,6 +8,8 @@ export const projectOne: Project = {
   title: "Curo",
   category: "Agentic AI",
   statement: "An agentic system project orchestrating multiple AI agents with defined roles and seamless handoffs",
+  summary:
+    "An AI-driven system that helps agencies match brands with the right creators and run campaigns planned, tested, and delivered on top of genuine audience insights instead of guesswork",
   pitch: {
     heading: "A Digital Service Innovation",
     text: "CURO is one place where brands, creators and agencies work together.",

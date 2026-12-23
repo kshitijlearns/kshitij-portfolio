@@ -20,18 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: project.title.toUpperCase(), description: project.summary };
 }
 
-/** "In this study" links → chapter ids. */
-const CONTENTS = [
-  ["Context", "overview"],
-  ["Problem", "problem"],
-  ["Define", "define"],
-  ["Structure", "structure"],
-  ["Decisions", "decisions"],
-  ["Solution", "solution"],
-  ["Outcome", "outcome"],
-  ["Impact", "success"],
-] as const;
-
 export default async function CaseStudyPage({ params }: Props) {
   const p = getProject((await params).slug);
   if (!p) notFound();
@@ -72,19 +60,6 @@ export default async function CaseStudyPage({ params }: Props) {
             ))}
           </dl>
         </FadeIn>
-
-        <nav aria-label="In this study" className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <span className="kicker text-muted">In this study</span>
-          <ul className="flex flex-wrap gap-x-7 gap-y-2">
-            {CONTENTS.map(([label, id]) => (
-              <li key={id}>
-                <a href={`#${id}`} className="kicker link-underline flex min-h-11 items-center [background-size:0%_1px] hover:[background-size:100%_1px]">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
 
       {/* ------------------------------------------------------ Chapters */}

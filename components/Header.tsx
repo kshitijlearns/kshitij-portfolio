@@ -14,15 +14,31 @@ const NAV = [
   { label: "Contact", id: "contact" },
 ];
 
+/** Project pages show their own sections here instead of the main menu. */
+const STUDY_NAV = [
+  { label: "Context", id: "overview" },
+  { label: "Problem", id: "problem" },
+  { label: "Define", id: "define" },
+  { label: "Structure", id: "structure" },
+  { label: "Decisions", id: "decisions" },
+  { label: "Solution", id: "solution" },
+  { label: "Outcome", id: "outcome" },
+  { label: "Impact", id: "success" },
+];
+
 const ease = [0.76, 0, 0.24, 1] as const;
 
 /**
  * Fixed header with `mix-blend-mode: difference`, so it stays legible over both
  * dark and light sections. Inline nav on desktop, full-screen menu on mobile.
+ * `studies` are the project slugs: on those pages the nav lists the study's sections.
  */
-export function Header() {
+export function Header({ studies }: { studies: string[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const inStudy = studies.some((slug) => pathname === `/work/${slug}`);
+  const items = inStudy ? STUDY_NAV : NAV;
+  const hrefFor = (id: string) => (inStudy ? `#${id}` : `/#${id}`);
   const router = useRouter();
   const lenis = useLenis();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -65,7 +81,7 @@ export function Header() {
   const go = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
     close(false);
-    if (pathname === "/") requestAnimationFrame(() => scrollToTarget(lenis, `#${id}`));
+    if (inStudy || pathname === "/") requestAnimationFrame(() => scrollToTarget(lenis, `#${id}`));
     else router.push(`/#${id}`);
   };
 
@@ -75,11 +91,11 @@ export function Header() {
         <Link href="/" aria-label={`${site.name} — home`} data-thread-start className="display pointer-events-auto text-2xl tracking-[-0.04em]">
           {site.initials}
         </Link>
-        <nav aria-label="Primary" className="pointer-events-auto hidden md:block">
-          <ul className="flex gap-10">
-            {NAV.map((n) => (
+        <nav aria-label={inStudy ? "In this study" : "Primary"} className="pointer-events-auto hidden md:block">
+          <ul className={inStudy ? "flex gap-6 lg:gap-9" : "flex gap-10"}>
+            {items.map((n) => (
               <li key={n.id}>
-                <a href={`/#${n.id}`} onClick={(e) => go(e, n.id)} className="kicker link-underline py-1 [background-size:0%_1px] hover:[background-size:100%_1px]">
+                <a href={hrefFor(n.id)} onClick={(e) => go(e, n.id)} className="kicker link-underline py-1 [background-size:0%_1px] hover:[background-size:100%_1px]">
                   {n.label}
                 </a>
               </li>
@@ -105,7 +121,7 @@ export function Header() {
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Site menu"
+            aria-label={inStudy ? "In this study" : "Site menu"}
             className="theme-dark px-page fixed inset-0 z-40 flex flex-col justify-end pb-10 md:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
@@ -113,7 +129,7 @@ export function Header() {
             transition={{ duration: 0.8, ease }}
           >
             <ol>
-              {NAV.map((n, i) => (
+              {items.map((n, i) => (
                 <motion.li
                   key={n.id}
                   className="border-t border-line"
@@ -121,7 +137,7 @@ export function Header() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 + i * 0.06, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <a href={`/#${n.id}`} onClick={(e) => go(e, n.id)} className="display flex items-baseline gap-4 py-3 text-[15vw] uppercase">
+                  <a href={hrefFor(n.id)} onClick={(e) => go(e, n.id)} className={`display flex items-baseline gap-4 py-3 uppercase ${inStudy ? "text-[min(11vw,6svh)]" : "text-[15vw]"}`}>
                     <span className="kicker text-accent">{String(i + 1).padStart(2, "0")}</span>
                     {n.label}
                   </a>
