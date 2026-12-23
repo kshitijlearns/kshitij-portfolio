@@ -94,6 +94,9 @@ export type MapNode = {
 
 export type Note = TitledText;
 
+/** `figure` picks the drawing (components/thread/stakeholders.ts); left / right sit beside it, `need` under the name. */
+export type Stakeholder = { figure: "brand" | "agency" | "creator"; name: string; need: string; left: string; right: string };
+
 export type Project = {
   slug: string;
   number: string;
@@ -117,6 +120,8 @@ export type Project = {
 
   overview: { heading: string; copy: string };
   problem: { heading: string; copy: string };
+  /** Shown in the Problem chapter in place of `problem`: people the thread draws while scrolling. */
+  stakeholders?: { heading: string; note?: string; people: Stakeholder[] };
   define: { heading: string; copy: string; notes: Note[] };
   structure: { heading: string; copy: string; steps: string[]; caption: string };
   decisions: {

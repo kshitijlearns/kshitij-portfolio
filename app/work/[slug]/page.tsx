@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getNextProject, getProject, projects } from "@/content/projects";
 import { FadeIn, Lines } from "@/components/Lines";
+import { Stakeholders } from "@/components/study/Stakeholders";
 import { StudyThread } from "@/components/study/StudyThread";
 import { Chapter, ChapterHeading, Flow, Notes, ProductMap, Tagline } from "@/components/study/Study";
 
@@ -49,10 +50,16 @@ export default async function CaseStudyPage({ params }: Props) {
       </Chapter>
 
       <Chapter id="problem" number={3} label="The problem" theme="light">
-        <Lines lines={[p.problem.heading]} className="max-w-[70rem] text-[2.8rem] font-semibold leading-[0.98] tracking-[-0.05em] md:text-[7.3vw]" />
-        <FadeIn className="mt-12 md:ml-[50%]">
-          <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{p.problem.copy}</p>
-        </FadeIn>
+        {p.stakeholders ? (
+          <Stakeholders {...p.stakeholders} />
+        ) : (
+          <>
+            <Lines lines={[p.problem.heading]} className="max-w-[70rem] text-[2.8rem] font-semibold leading-[0.98] tracking-[-0.05em] md:text-[7.3vw]" />
+            <FadeIn className="mt-12 md:ml-[50%]">
+              <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{p.problem.copy}</p>
+            </FadeIn>
+          </>
+        )}
       </Chapter>
 
       <Chapter id="define" number={4} label="Defining the product" theme="dark">
