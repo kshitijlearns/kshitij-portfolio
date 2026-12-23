@@ -23,22 +23,46 @@ export const projectOne: Project = {
         figure: "brand",
         name: "Brands",
         need: "have a product they want people to know about but lack direct access to them.",
-        left: "No way to predict performance before investment",
-        right: "Poor ROI on campaign spend",
+        pains: [
+          {
+            title: "Poor ROI on campaign spend",
+            copy: "Brands invest in creator-led marketing campaigns but often struggle to generate sufficient engagement, conversions, and returns on their investment.",
+          },
+          {
+            title: "Inability to predict campaign performance",
+            copy: "Brands lack reliable ways to assess how a creator’s content will perform and resonate with their target audience before committing to a campaign.",
+          },
+        ],
       },
       {
         figure: "agency",
         name: "Agencies",
         need: "bridge the gap by matching brands with creators and executing campaigns",
-        left: "Difficulty in managing brands and creators simultaneously",
-        right: "No reliable way to find the right creator match",
+        pains: [
+          {
+            title: "Difficulty in finding the right creator match",
+            copy: "Agencies lack a reliable way to identify creators whose content, audience, and engagement align with a brand’s identity and campaign objectives.",
+          },
+          {
+            title: "Complexity in managing multiple stakeholders",
+            copy: "Agencies struggle to coordinate communication, campaign requirements, timelines, and deliverables while managing multiple brands and creators simultaneously.",
+          },
+        ],
       },
       {
         figure: "creator",
         name: "Creator",
         need: "own audience trust and influence them through their voice",
-        left: "Limited understanding of audience behavior",
-        right: "Content fails to resonate with audience",
+        pains: [
+          {
+            title: "Difficulty in creating content that resonates",
+            copy: "Creators invest time and effort in producing content but often struggle to develop ideas that align with their audience’s interests and drive meaningful engagement.",
+          },
+          {
+            title: "Limited understanding of audience behavior",
+            copy: "Creators lack actionable insights into their audience’s preferences, consumption patterns, and changing interests, making informed content decisions difficult.",
+          },
+        ],
       },
     ],
   },

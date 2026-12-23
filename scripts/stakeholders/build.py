@@ -8,7 +8,7 @@ brand, agency and creator the thread draws in CURO's Problem section.
 Every drawing becomes pure line art: solid areas (tie, watch, hood) are reduced to their
 outline and the creator's phone screen is redrawn as lines. The result is skeletonised
 (scripts/signature/graph.py). The largest connected piece is walked as one stroke from
-`start` to `exit`; where the pen runs out of fresh line it travels back over lines already
+`start`, and the ways back from its end to `exit` / `exit_small` are exported too; where the pen runs out of fresh line it travels back over lines already
 drawn, and those trips are exported unpainted. Loose creases are drawn while the pen
 passes closest to them.
 """
@@ -64,10 +64,11 @@ def trousers(d):
 
 
 FIGURES = {
-    # crop: (left, top, right, bottom) in source pixels; start / exit: where the thread arrives and leaves
-    "brand": dict(file="brand.png", crop=(100, 100, 950, 1494), start=(690, 200), exit=(920, 1050), extra=trousers),
-    "agency": dict(file="agency.png", crop=(0, 0, 726, 893), start=(330, 18), exit=(697, 670)),
-    "creator": dict(file="creator.webp", crop=(0, 170, 1024, 1300), start=(570, 285), exit=(936, 1274), extra=phone),
+    # crop: (left, top, right, bottom) in source pixels; start: where the thread arrives, and
+    # its heading there; exit / exit_small: where it leaves on wide / narrow screens (fractions of the height)
+    "brand": dict(file="brand.png", crop=(100, 100, 950, 1494), start=(.352, 0), heading=(-1, 0), exit=(.12, .985), exit_small=(.58, .66), extra=trousers),
+    "agency": dict(file="agency.png", crop=(0, 0, 726, 893), start=(.347, .01), heading=(0, 1), exit=(.636, .982), exit_small=(.766, .76)),
+    "creator": dict(file="creator.webp", crop=(0, 170, 1024, 1300), start=(.509, .09), heading=(0, 1), exit=(.843, 1), exit_small=(.843, 1), extra=phone),
 }
 
 
@@ -140,6 +141,14 @@ def graph(ink):
     return E
 
 
+def split(E, p, tag):
+    """Make sure there is a node at the point of the drawing nearest to p."""
+    i, k = min(((i, k) for i, e in enumerate(E) for k in range(len(e["pts"]))), key=lambda t: math.dist(E[t[0]]["pts"][t[1]], p))
+    e = E[i]
+    if k < 12 or len(e["pts"]) - k < 12: return
+    E[i:i + 1] = [dict(a=e["a"], b=tag, pts=e["pts"][:k + 1]), dict(a=tag, b=e["b"], pts=e["pts"][k:])]
+
+
 class Walk:
     def __init__(self, E):
         self.E = E; self.inc = {}
@@ -176,9 +185,9 @@ class Walk:
                 m = self.far(j, e); nd = d + self.len[j]
                 if nd < best.get(m, 9e18): best[m] = nd; prev[m] = (j, e, n); tie += 1; heapq.heappush(q, (nd, tie, m))
         return []
-    def walk(self, comp, start, exit_=None):
+    def walk(self, comp, start, heading=(0, 1)):
         """Runs of (painted, points) covering every edge of `comp`."""
-        node = start; used = set(); need = {i for n in comp for i, _ in self.inc[n]}; runs = []; vin = (0, 1)
+        node = start; used = set(); need = {i for n in comp for i, _ in self.inc[n]}; runs = []; vin = heading
         def add(paint, i, e):
             nonlocal node, vin
             p = self.o(i, e)
@@ -192,16 +201,24 @@ class Walk:
                 c = [(i, e) for i, e in self.inc[node] if i not in used]
             i, e = max(c, key=lambda t: vin[0] * dirv(self.o(*t))[0] + vin[1] * dirv(self.o(*t))[1])
             used.add(i); add(1, i, e)
-        if exit_ is not None:
-            for i, e in self.route(node, lambda n: n == exit_): add(0, i, e)
+        self.end = node
         return runs
+    def back(self, node, goal):
+        """The way over drawn lines from one node to another."""
+        pts = [self.pos(node)]
+        for i, e in self.route(node, lambda n: n == goal): pts += self.o(i, e)[1:]
+        return pts
 
 
 def build(name, fig):
-    ink = load(fig); w = Walk(graph(ink)); comps = w.comps()
-    up = lambda p: (p[0] * UP, p[1] * UP)
-    main = comps[0]
-    runs = w.walk(main, w.near(main, up(fig["start"])), w.near(main, up(fig["exit"])))
+    E = graph(load(fig))
+    bx, by = min(p[0] for e in E for p in e["pts"]), min(p[1] for e in E for p in e["pts"])
+    bh = max(p[1] for e in E for p in e["pts"]) - by
+    at = {n: (bx + fig[n][0] * bh, by + fig[n][1] * bh) for n in ("start", "exit", "exit_small")}
+    for n, p in at.items(): split(E, p, n)
+    w = Walk(E); comps = w.comps(); main = comps[0]
+    runs = w.walk(main, w.near(main, at["start"]), fig["heading"]); end = w.end
+    ways = {n: w.back(end, w.near(main, at[n])) for n in ("exit", "exit_small")}
     loose = [w.walk(c, w.near(c, min((w.pos(n) for n in c), key=lambda p: p[1]))) for c in comps[1:]]
     ys = [p[1] for _, r in runs for p in r] + [p[1] for l in loose for _, r in l for p in r]
     xs = [p[0] for _, r in runs for p in r] + [p[0] for l in loose for _, r in l for p in r]
@@ -228,7 +245,7 @@ def build(name, fig):
             if not p: continue
             extra.append([1, round(at + dur * s / L, 5), round(at + dur * (s + plen(r)) / L, 5), enc(r)]); s += plen(r)
     print(name, "runs", len(out), "loose", len(extra), "length", round(total * k / SCALE, 1), "travel", round(sum(c for (p, _), c in zip(runs, cost) if not p) / total, 3))
-    return dict(width=round((max(xs) - x0) * k / SCALE, 4), main=out, loose=extra)
+    return dict(width=round((max(xs) - x0) * k / SCALE, 4), main=out, loose=extra, exit=enc(ways["exit"]), exitSmall=enc(ways["exit_small"]))
 
 
 data = {n: build(n, f) for n, f in FIGURES.items()}
@@ -248,8 +265,9 @@ if "--debug" in sys.argv:
 ts = f'''/* Generated by scripts/stakeholders/build.py. Do not edit by hand. */
 /** [painted, from, to, points]: a piece of line drawn between two moments (0-1) of the drawing. */
 export type Run = readonly [paint: number, from: number, to: number, points: string];
-/** `main` is one continuous walk (unpainted runs go back over drawn line); `loose` pieces draw alongside it. */
-export type Figure = {{ width: number; main: readonly Run[]; loose: readonly Run[] }};
+/** `main` is one continuous walk (unpainted runs go back over drawn line); `loose` pieces draw alongside it.
+ * `exit` / `exitSmall`: the way back over drawn lines to where the thread leaves on wide / narrow screens. */
+export type Figure = {{ width: number; main: readonly Run[]; loose: readonly Run[]; exit: string; exitSmall: string }};
 /** Points are in 1/{SCALE} of the drawing's height. */
 export const FIGURE_SCALE = {SCALE};
 export const STAKEHOLDERS: Record<"brand" | "agency" | "creator", Figure> = {json.dumps(data, separators=(",", ":"))};

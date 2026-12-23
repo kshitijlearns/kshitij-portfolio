@@ -18,6 +18,15 @@ type Piece = { d: string; from: number; to: number; paint: boolean; width?: numb
 type Geo = { w: number; h: number; pieces: Piece[]; reveals: { name: string; at: number }[] };
 type Figures = { SCALE: number; all: Record<string, Figure> };
 
+type Pt = { x: number; y: number };
+/** Unit direction from the first point towards the first one at least `reach` away. */
+const heading = (pts: Pt[], reach: number): Pt => {
+  const a = pts[0];
+  const b = pts.find((p) => Math.hypot(p.x - a.x, p.y - a.y) >= reach) ?? pts[pts.length - 1];
+  const n = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  return { x: (b.x - a.x) / n, y: (b.y - a.y) / n };
+};
+
 const f = (n: number) => Math.round(n * 10) / 10;
 
 /**
@@ -57,8 +66,15 @@ export function StudyThread() {
       const reveals: Geo["reveals"] = [];
       let y0 = 110;
 
+      const wide = w >= 768;
+      // On wide screens the first drawing sits beside its heading and is complete by the time
+      // that heading reaches the top of the screen.
+      const title = article.querySelector("[data-figure-title]");
+      const titleTop = title ? title.getBoundingClientRect().top - r.top : 0;
+
       const spots = figures ? [...article.querySelectorAll<HTMLElement>("[data-figure]")] : [];
-      let pen: { x: number; y: number } | null = null; // where the last drawing left off
+      let pen: Pt | null = null; // where the last drawing left off
+      let out: Pt = { x: 0, y: 1 }; // and which way the thread was heading there
       let clock = 0;
       spots.forEach((spot) => {
         const name = spot.dataset.figure!;
@@ -76,40 +92,51 @@ export function StudyThread() {
         const path = (points: string) => "M" + points.split(" ").map((q) => { const p = at(q); return `${f(p.x)},${f(p.y)}`; }).join(" L");
         const width = Math.min(2.4, Math.max(1.6, size / 250));
         const start = at(fig.main[0][3].split(" ", 1)[0]);
-        const last = fig.main[fig.main.length - 1][3];
-        const end = at(last.slice(last.lastIndexOf(" ") + 1));
+        const into = heading(fig.main[0][3].split(" ").map(at), size * 0.02);
+        const exit = wide ? fig.exit : fig.exitSmall;
+        const leaving = exit.split(" ").map(at).reverse();
+        const end = leaving[0];
+        const first = !pen;
 
         // When the pen starts drawing: tall drawings wait until more of them is on screen, so the
         // tip never runs off the bottom; short ones start a little early.
-        const begin = top + Math.min(vh * 0.18, Math.max(vh * -0.06, size - vh * 0.44));
+        let begin = top + Math.min(vh * 0.18, Math.max(vh * -0.06, size - vh * 0.44));
+        const by = first && wide ? titleTop + vh * (TIP_AT - 0.06) : Infinity;
+        begin = Math.min(begin, by - vh * 0.35);
 
         // The way in: from the right edge for the first drawing, else from the previous one.
         let from: number;
         if (!pen) {
-          const turn = top - vh * 0.17;
+          const turn = Math.min(top - vh * 0.17, begin - vh * 0.12);
           pieces.push({ d: `M${f(xR)},${y0} V${f(turn)}`, from: y0, to: turn, paint: true, sampled: true });
           from = begin;
-          const dx = xR - start.x;
-          pieces.push({ d: `M${f(xR)},${f(turn)} C${f(xR)},${f(turn + (start.y - turn) * 0.9)} ${f(start.x + dx * 0.35)},${f(start.y - (start.y - turn) * 0.25)} ${f(start.x)},${f(start.y)}`, from: turn, to: from, paint: true });
+          const lead = Math.min(size * 0.5, (xR - start.x) * 0.6);
+          pieces.push({ d: `M${f(xR)},${f(turn)} C${f(xR)},${f(turn + (start.y - turn) * 0.8)} ${f(start.x - into.x * lead)},${f(start.y - into.y * lead)} ${f(start.x)},${f(start.y)}`, from: turn, to: from, paint: true });
         } else {
           from = Math.max(begin, clock + 60);
-          const dy = start.y - pen.y;
+          const across = Math.abs(start.x - pen.x);
+          const l1 = Math.abs(out.x) > 0.7 ? across * 0.45 : 60;
+          const l2 = Math.min(150, (start.y - pen.y) * 0.8);
           const d =
-            w >= 1024
-              ? `M${f(pen.x)},${f(pen.y)} C${f(pen.x + (start.x - pen.x) * 0.55)},${f(pen.y + dy * 0.12)} ${f(start.x - (start.x - pen.x) * 0.12)},${f(start.y - dy * 0.55)} ${f(start.x)},${f(start.y)}`
-              : // Phones and tablets: down the right margin, past the texts under the drawing.
-                `M${f(pen.x)},${f(pen.y)} C${f(xR)},${f(pen.y)} ${f(xR)},${f(pen.y + 20)} ${f(xR)},${f(pen.y + 80)} V${f(start.y - 90)} C${f(xR)},${f(start.y - 30)} ${f(start.x + 60)},${f(start.y - 50)} ${f(start.x)},${f(start.y)}`;
+            wide
+              ? `M${f(pen.x)},${f(pen.y)} C${f(pen.x + out.x * l1)},${f(pen.y + out.y * l1)} ${f(start.x - into.x * l2)},${f(start.y - into.y * l2)} ${f(start.x)},${f(start.y)}`
+              : // Phones: down the right margin, past the texts under the drawing.
+                `M${f(pen.x)},${f(pen.y)} C${f(xR)},${f(pen.y)} ${f(xR)},${f(pen.y + 20)} ${f(xR)},${f(pen.y + 80)} V${f(start.y - 90)} C${f(xR)},${f(start.y - 30)} ${f(start.x - into.x * 50)},${f(start.y - into.y * 50)} ${f(start.x)},${f(start.y)}`;
           pieces.push({ d, from: clock, to: from, paint: true });
         }
 
         // The drawing: starts as its top reaches the pen, complete once all of it is on screen.
-        const to = Math.max(from + vh * 0.35, top + size - vh * 0.08);
+        const to = Math.min(by, Math.max(from + vh * 0.35, top + size - vh * 0.08));
         const time = (t: number) => from + (to - from) * t;
         fig.main.forEach(([paint, t0, t1, points]) => pieces.push({ d: path(points), from: time(t0), to: time(t1), paint: !!paint, width }));
         fig.loose.forEach(([, t0, t1, points]) => pieces.push({ d: path(points), from: time(t0), to: time(t1), paint: true, width, loose: true }));
         reveals.push({ name, at: to });
+        // Back over the drawing to where the thread leaves it.
+        clock = to + vh * 0.07;
+        pieces.push({ d: path(exit), from: to, to: clock, paint: false });
         pen = end;
-        clock = to;
+        const h = heading(leaving, size * 0.03);
+        out = { x: -h.x, y: -h.y };
       });
       if (pen) {
         const { x, y } = pen as { x: number; y: number };

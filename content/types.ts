@@ -94,8 +94,8 @@ export type MapNode = {
 
 export type Note = TitledText;
 
-/** `figure` picks the drawing (components/thread/stakeholders.ts); left / right sit beside it, `need` under the name. */
-export type Stakeholder = { figure: "brand" | "agency" | "creator"; name: string; need: string; left: string; right: string };
+/** `figure` picks the drawing (components/thread/stakeholders.ts); `need` sits under the name, `pains` on the other side of the page. */
+export type Stakeholder = { figure: "brand" | "agency" | "creator"; name: string; need: string; pains: { title: string; copy: string }[] };
 
 export type Project = {
   slug: string;
