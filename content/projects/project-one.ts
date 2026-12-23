@@ -38,7 +38,7 @@ export const projectOne: Project = {
         name: "Creator",
         need: "own audience trust and influence them through their voice",
         left: "Limited understanding of audience behavior",
-        right: "Content fails to resonate audience",
+        right: "Content fails to resonate with audience",
       },
     ],
   },
