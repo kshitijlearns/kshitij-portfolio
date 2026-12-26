@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Project, SiteContent } from "@/content/types";
 import { FadeIn, Lines } from "../Lines";
 import { scrollToTarget, useLenis } from "../SmoothScroll";
+import { titleFit } from "../titleFit";
 import { WorldObjects } from "./WorldObjects";
 import { Tangle } from "./Tangle";
 import { TalkModal } from "./TalkModal";
@@ -214,7 +215,7 @@ export function ProjectWorld({ project, index }: { project: Project; index: numb
           <p className="absolute bottom-full z-30 mb-[0.8vw] max-w-[26rem] bg-bg text-[0.95rem] leading-snug lg:[@media(max-height:740px)]:max-w-[48rem] max-md:max-w-[16rem] max-md:text-sm">{project.statement}</p>
         )}
         <h3 id={`world-${project.slug}`}>
-          <Link href={href} className="display block text-[24vw] font-[850] uppercase leading-[0.82] tracking-[-0.035em] transition-colors duration-500 hover:text-accent">
+          <Link href={href} style={{ "--fit": titleFit(project.title) } as React.CSSProperties} className="display block text-[calc(24vw*var(--fit))] font-[850] uppercase leading-[0.82] tracking-[-0.035em] transition-colors duration-500 hover:text-accent">
             {project.title}
           </Link>
         </h3>

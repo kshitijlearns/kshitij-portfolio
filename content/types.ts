@@ -82,7 +82,7 @@ export type Discipline = { title: string; items: TitledText[] };
 /* ------------------------------------------------------------------ */
 
 /** The set of floating objects drawn in a project's home-page "world". */
-export type WorldKit = "documents" | "assistant" | "dashboard" | "blueprint" | "receipts" | "cards";
+export type WorldKit = "documents" | "dashboard" | "blueprint" | "receipts" | "cards" | "palace";
 
 /** A box in the product map diagram. */
 export type MapNode = {
@@ -90,6 +90,8 @@ export type MapNode = {
   title: string;
   /** Rows shown in a "list" node, e.g. ["Lorem", "Ipsum", "Dolor"]. */
   rows?: string[];
+  /** Small line under the rows of a "list" node. */
+  footer?: string;
 };
 
 export type Note = TitledText;
@@ -97,7 +99,7 @@ export type Note = TitledText;
 /** `figure` picks the drawing (components/thread/stakeholders.ts); `need` sits under the name, `pains` on the other side of the page. */
 export type Stakeholder = { figure: "brand" | "agency" | "creator"; name: string; need: string; pains: { title: string; copy: string }[] };
 
-export type Project = {
+type ProjectBase = {
   slug: string;
   number: string;
   title: string;
@@ -116,8 +118,34 @@ export type Project = {
   summary: string;
   /** Optional large lockup shown under the title in place of the summary: small lead, big lines, small lines beside them. */
   tagline?: { lead: string; big: string[]; rest: string[] };
+  /** Small line at the right under the title (default "Project study"). */
+  context?: string;
   map: { nodes: MapNode[] };
+};
 
+export type StoryVideo = { youtube: string; title: string; poster: string };
+
+/** One chapter of a `story`. Whatever is present is shown, in this order. */
+export type StoryChapter = {
+  id: string;
+  label: string;
+  /** Shorter label for the header nav (default: `label`). */
+  nav?: string;
+  heading: string;
+  /** One entry per paragraph. Wrap phrases in ** to highlight them. */
+  copy?: string[];
+  video?: StoryVideo;
+  flow?: { steps: string[]; caption?: string };
+  notes?: Note[];
+  /** 16:9 images from /public. */
+  shots?: { src: string; alt: string }[];
+  builtWith?: string[];
+  links?: Link[];
+};
+
+/** The standard case-study chapters. */
+export type CaseStudy = {
+  story?: undefined;
   overview: { heading: string; copy: string };
   problem: { heading: string; copy: string };
   /** Shown in the Problem chapter in place of `problem`: people the thread draws while scrolling. */
@@ -144,3 +172,6 @@ export type Project = {
     metrics: { label: string; value: string; description: string }[];
   };
 };
+
+/** A project is told either in the standard case-study chapters or in its own (`story`). */
+export type Project = ProjectBase & (CaseStudy | { story: StoryChapter[] });

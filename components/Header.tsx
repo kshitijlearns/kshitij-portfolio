@@ -31,13 +31,14 @@ const ease = [0.76, 0, 0.24, 1] as const;
 /**
  * Fixed header with `mix-blend-mode: difference`, so it stays legible over both
  * dark and light sections. Inline nav on desktop, full-screen menu on mobile.
- * `studies` are the project slugs: on those pages the nav lists the study's sections.
+ * `studies` lists the project pages: there the nav shows the study's sections (its own `nav`, or STUDY_NAV).
  */
-export function Header({ studies }: { studies: string[] }) {
+export function Header({ studies }: { studies: { slug: string; nav?: { label: string; id: string }[] }[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const inStudy = studies.some((slug) => pathname === `/work/${slug}`);
-  const items = inStudy ? STUDY_NAV : NAV;
+  const study = studies.find(({ slug }) => pathname === `/work/${slug}`);
+  const inStudy = !!study;
+  const items = study ? (study.nav ?? STUDY_NAV) : NAV;
   const hrefFor = (id: string) => (inStudy ? `#${id}` : `/#${id}`);
   const router = useRouter();
   const lenis = useLenis();

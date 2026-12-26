@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import Image from "next/image";
 import { useRef } from "react";
 import type { WorldKit } from "@/content/types";
 
@@ -95,7 +96,8 @@ const KITS: Record<WorldKit, Obj[]> = {
       el: <Sheet title="Agencies" no="03"><Copy>Agencies use it to run the whole campaign, from picking creators to tracking posts and results, without juggling chats and spreadsheets.</Copy></Sheet>,
     },
   ],
-  assistant: [
+  palace: [
+    // Nemorra: Nem mid-scan in the headset, and what you do before and after.
     {
       x: 8, y: 14, w: "80vw", speed: 0.3, desktopOnly: true,
       el: (
@@ -105,31 +107,17 @@ const KITS: Record<WorldKit, Obj[]> = {
         </div>
       ),
     },
-    { x: 4, y: 52, w: "14vw", rotate: -4, speed: 1, el: <Sheet title="Lorem"><p className="kicker mb-2 text-[0.75em]">Re: ipsum dolor</p><Lines n={3} /></Sheet> },
-    { x: 18, y: 76, w: "13vw", rotate: 3, speed: 1.3, desktopOnly: true, el: <Sheet title="Dolor"><Lines n={2} /></Sheet> },
     {
-      x: 42, y: 48, w: "42vw", speed: 1.6, front: true,
-      el: (
-        <div className="theme-light border border-ink p-[1.4em] text-[clamp(0.6rem,0.9vw,1rem)]">
-          <div className="mb-[1em] flex justify-between border-b border-current pb-[0.6em]">
-            <span className="display text-[1.4em]">LOREM</span>
-            <span className="kicker text-[0.8em] opacity-60">One ipsum. Every dolor.</span>
-          </div>
-          {[
-            ["Lorem ipsum dolor sit amet, consectetur adipiscing elit.", ""],
-            ["Working across ipsum tools…", "Lorem · Ipsum · Dolor"],
-            ["Response drafted", "Ready for review"],
-          ].map(([a, b], i) => (
-            <div key={i} className="flex items-start gap-[1em] border-b border-current/25 py-[0.9em]">
-              <span className="mt-[0.2em] size-[1.8em] shrink-0 rounded-full border border-current" />
-              <div>
-                <p className="font-mono text-[1.15em] leading-snug">{a}</p>
-                {b && <p className="kicker mt-1 text-[0.75em] opacity-60">{b}{i === 1 && <span className="blink">_</span>}</p>}
-              </div>
-            </div>
-          ))}
-        </div>
-      ),
+      x: 4, y: 70, w: "20vw", rotate: -4, speed: 0.4, desktopOnly: true,
+      el: <Sheet title="Scan" no="01"><Copy>Look at a textbook, notes or a laptop, and Nemorra picks up the text.</Copy></Sheet>,
+    },
+    {
+      x: 27, y: 74, w: "20vw", rotate: 3, speed: 1, front: true, desktopOnly: true,
+      el: <Sheet title="Place" no="02"><Copy>Place ideas on objects around you, like your desk, chair, window or bed.</Copy></Sheet>,
+    },
+    {
+      x: 52, y: 58, w: "34vw", rotate: -2, speed: 1.5, front: true,
+      el: <Image src="/work/nemorra/nem.webp" alt="" width={1280} height={720} sizes="(min-width: 768px) 34vw, 50vw" className="h-auto w-full border border-current" />,
     },
   ],
   receipts: [

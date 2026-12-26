@@ -34,12 +34,18 @@ export function Cursor() {
       el.firstElementChild!.textContent = label;
     };
     const onLeave = () => (el.dataset.hidden = "true");
+    // Inside an iframe (the video player) the page gets no pointer events: leave it to the normal cursor.
+    const onOver = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).tagName === "IFRAME") onLeave();
+    };
     window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerover", onOver);
     document.addEventListener("pointerleave", onLeave);
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerleave", onLeave);
       document.documentElement.classList.remove("has-cursor");
     };

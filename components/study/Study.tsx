@@ -43,7 +43,7 @@ function NodeBox({ node }: { node: MapNode }) {
             {r}
           </p>
         ))}
-        <p className="kicker p-3 text-[0.58rem] opacity-60">Lorem review</p>
+        <p className="kicker p-3 text-[0.58rem] opacity-60">{node.footer ?? "Lorem review"}</p>
       </div>
     );
 
@@ -139,13 +139,17 @@ const highlight = (copy: string) =>
   );
 
 /** Heading on the left, supporting copy on the right. Wrap phrases of the copy in ** to highlight them. */
-export function ChapterHeading({ heading, copy }: { heading: string; copy?: string }) {
+export function ChapterHeading({ heading, copy }: { heading: string; copy?: string | string[] }) {
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-16">
       <Lines lines={[heading]} className="text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.045em] md:text-[5.3vw]" />
       {copy && (
         <FadeIn delay={0.15}>
-          <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{highlight(copy)}</p>
+          <div className="max-w-[38rem] space-y-6 text-lg leading-relaxed text-muted">
+            {[copy].flat().map((t, i) => (
+              <p key={i}>{highlight(t)}</p>
+            ))}
+          </div>
         </FadeIn>
       )}
     </div>

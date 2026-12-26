@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getNextProject, getProject, projects } from "@/content/projects";
+import type { CaseStudy } from "@/content/types";
+import { titleFit } from "@/components/titleFit";
 import { FadeIn, Lines } from "@/components/Lines";
 import { Stakeholders } from "@/components/study/Stakeholders";
+import { Story, storyTheme } from "@/components/study/Story";
 import { StudyThread } from "@/components/study/StudyThread";
 import { Chapter, ChapterHeading, Flow, Notes, ProductMap, Tagline } from "@/components/study/Study";
 
@@ -25,6 +28,9 @@ export default async function CaseStudyPage({ params }: Props) {
   const p = getProject((await params).slug);
   if (!p) notFound();
   const next = getNextProject(p.slug);
+  const chapters = p.story?.length ?? 8;
+  // Opposite of the last chapter, so the alternation carries on.
+  const nextTheme = storyTheme(chapters);
 
   return (
     <article className="relative">
@@ -35,16 +41,47 @@ export default async function CaseStudyPage({ params }: Props) {
         <p className="kicker text-muted">
           {p.number} / {p.category}
         </p>
-        <Lines as="h1" nowrap lines={[p.title]} className="display mt-8 text-[22vw] uppercase leading-[0.84] tracking-[-0.07em] md:text-[13.3vw]" />
+        <div style={{ "--fit": titleFit(p.title) } as React.CSSProperties}>
+          <Lines as="h1" nowrap lines={[p.title]} className="display mt-8 text-[calc(22vw*var(--fit))] uppercase leading-[0.84] tracking-[-0.07em] md:text-[13.3vw]" />
+        </div>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-t border-line pt-8">
           <FadeIn>
             {p.tagline ? <Tagline {...p.tagline} /> : <p className="max-w-[38rem] text-lg leading-relaxed text-muted">{p.summary}</p>}
           </FadeIn>
-          <span className="kicker text-muted">Project study</span>
+          <span className="kicker text-muted">{p.context ?? "Project study"}</span>
         </div>
       </header>
 
       {/* ------------------------------------------------------ Chapters */}
+      {p.story ? <Story chapters={p.story} /> : <CaseStudyChapters p={p} />}
+
+      {/* --------------------------------------------------- Next project */}
+      <section aria-label="Next project" className={`theme-${nextTheme} px-page pb-10 pt-24 md:pt-32`}>
+        <p className="kicker text-muted">{String(chapters + 2).padStart(2, "0")} / Next project</p>
+        <Link href={`/work/${next.slug}`} style={{ "--fit": titleFit(next.title) } as React.CSSProperties} className="group mt-10 flex items-end justify-between gap-6 border-t border-line pt-8" data-cursor="Next">
+          <Lines as="h2" nowrap lines={[next.title]} className="display text-[calc(18vw*var(--fit))] uppercase leading-[0.84] tracking-[-0.07em] transition-colors duration-500 group-hover:text-accent md:text-[10.5vw]" />
+          <span aria-hidden="true" className="mb-[1vw] text-[12vw] font-light leading-none transition-transform duration-500 group-hover:-translate-y-2 group-hover:translate-x-2 md:text-[6.8vw]">
+            ↗
+          </span>
+        </Link>
+        <p className="mt-6 text-xl tracking-[-0.02em] md:text-2xl">{next.statement}</p>
+        <div className="mt-20">
+          <ProductMap nodes={next.map.nodes} small />
+        </div>
+        <div className="mt-20 flex items-center justify-between border-t border-line pt-6">
+          <span className="kicker text-muted">The thread continues</span>
+          <Link href="/#projects" className="kicker link-underline [background-size:0%_1px] hover:[background-size:100%_1px]">
+            All projects
+          </Link>
+        </div>
+      </section>
+    </article>
+  );
+}
+
+function CaseStudyChapters({ p }: { p: CaseStudy }) {
+  return (
+    <>
       <Chapter id="overview" number={2} label="Overview" theme="dark">
         <ChapterHeading heading={p.overview.heading} copy={p.overview.copy} />
       </Chapter>
@@ -124,27 +161,6 @@ export default async function CaseStudyPage({ params }: Props) {
           ))}
         </dl>
       </Chapter>
-
-      {/* --------------------------------------------------- Next project */}
-      <section aria-label="Next project" className="theme-dark px-page pb-10 pt-24 md:pt-32">
-        <p className="kicker text-muted">10 / Next project</p>
-        <Link href={`/work/${next.slug}`} className="group mt-10 flex items-end justify-between gap-6 border-t border-line pt-8" data-cursor="Next">
-          <Lines as="h2" nowrap lines={[next.title]} className="display text-[18vw] uppercase leading-[0.84] tracking-[-0.07em] transition-colors duration-500 group-hover:text-accent md:text-[10.5vw]" />
-          <span aria-hidden="true" className="mb-[1vw] text-[12vw] font-light leading-none transition-transform duration-500 group-hover:-translate-y-2 group-hover:translate-x-2 md:text-[6.8vw]">
-            ↗
-          </span>
-        </Link>
-        <p className="mt-6 text-xl tracking-[-0.02em] md:text-2xl">{next.statement}</p>
-        <div className="mt-20">
-          <ProductMap nodes={next.map.nodes} small />
-        </div>
-        <div className="mt-20 flex items-center justify-between border-t border-line pt-6">
-          <span className="kicker text-muted">The thread continues</span>
-          <Link href="/#projects" className="kicker link-underline [background-size:0%_1px] hover:[background-size:100%_1px]">
-            All projects
-          </Link>
-        </div>
-      </section>
-    </article>
+    </>
   );
 }

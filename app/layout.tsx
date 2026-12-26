@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <SmoothScroll>
           <Loader />
-          <Header studies={projects.map((p) => p.slug)} />
+          <Header studies={projects.map((p) => ({ slug: p.slug, nav: p.story?.map((c) => ({ label: c.nav ?? c.label, id: c.id })) }))} />
           <main id="main-content" tabIndex={-1} className="outline-none">
             {children}
           </main>

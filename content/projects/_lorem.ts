@@ -1,14 +1,11 @@
-import type { Project } from "../types";
+import type { CaseStudy } from "../types";
 
 /**
  * Shared lorem ipsum case-study body used by the placeholder projects.
  * When you write a real project, fill these fields in its own file instead
  * of spreading this object.
  */
-export const loremStudy: Omit<
-  Project,
-  "slug" | "number" | "title" | "category" | "statement" | "theme" | "world" | "map"
-> = {
+export const loremStudy: CaseStudy & { summary: string } = {
   summary: "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod.",
   overview: {
     heading: "Lorem ipsum dolor sit amet consectetur.",
