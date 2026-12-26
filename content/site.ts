@@ -9,7 +9,7 @@ export const site: SiteContent = {
   metadata: {
     title: "Kshitij — Product Designer",
     description: "A product designer working across digital experiences and intelligent systems.",
-    url: "https://kshitij-portfolio-hazel.vercel.app",
+    url: "https://kshitijdesign.vercel.app",
   },
 
   hero: {
